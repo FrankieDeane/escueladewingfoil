@@ -2286,6 +2286,8 @@ function bienvenida(){
       '<div class="campo"><label for="bMail">Mail</label><input id="bMail" name="mail" type="email" inputmode="email" required maxlength="120" autocomplete="email" value="' + esc(p.mail) + '"></div>' : '') +
       '<div class="campo"><div class="bienv__peso"><label for="bPeso">Tu peso, para calcular tu ala</label><b id="bPesoV">' + p.peso + ' kg</b></div>' +
     '<input id="bPeso" type="range" min="40" max="120" step="1" value="' + p.peso + '"></div>' +
+    (falta ? '<div class="campo" id="bCodC" hidden><label for="bCod">Código de 6 números que te mandamos por mail</label><input id="bCod" name="codigo" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code"></div>' +
+      '<div class="bienv__cf"></div><p class="bienv__trampa" aria-hidden="true"><label>No completar <input name="sitio" tabindex="-1" autocomplete="off"></label></p>' : '') +
     '<p class="bienv__err" hidden></p>' +
     '<button class="btn" type="submit" id="bEntrar">Ver el viento de hoy <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>' +
     (falta ? '<button type="button" class="bienv__ya" id="bYa">¿Ya usás Bramador? Entrá solo con tu mail</button>' : '') +
@@ -2310,8 +2312,19 @@ function bienvenida(){
     el.querySelector('.bienv__pide').textContent = v ? 'Poné el mail que usaste en Bramador.' : 'Para entrar, dejanos tus datos. Es gratis.';
     el.querySelector('#bYa').textContent = v ? 'Es mi primera vez' : '¿Ya usás Bramador? Entrá solo con tu mail';
     el.querySelector('.bienv__err').hidden = true;
+    paso = 'datos'; el.querySelector('#bCodC').hidden = true; f.codigo.required = false;
   }
   if (falta) el.querySelector('#bYa').addEventListener('click', function(){ modo(!ya); (ya ? f.mail : f.nombre).focus(); });
+  // Antispam (29/11): campo trampa, tiempo mínimo, captcha invisible y, si está prendido, código por mail.
+  var abierto = Date.now(), paso = 'datos';
+  if (falta && window.BramAlta) BramAlta.captcha(el.querySelector('.bienv__cf'));
+  function falloAlta(r, btn, txt, err){
+    btn.disabled = false; btn.innerHTML = txt;
+    err.textContent = window.BramAlta ? BramAlta.mensaje(r) : 'No se pudo enviar. Probá de nuevo.'; err.hidden = false;
+    if (r && r.motivo === 'mail' && r.sugerencia) f.mail.value = r.sugerencia;
+    var campo = r && {nombre: f.nombre, apellido: f.apellido, mail: f.mail, desechable: f.mail, codigo: f.codigo}[r.motivo];
+    if (campo) campo.focus();
+  }
   f.addEventListener('submit', function(e){
     e.preventDefault();
     if (!falta) return entrar();
@@ -2331,14 +2344,37 @@ function bienvenida(){
       });
       return;
     }
-    enviarLead(d).then(function(){
-      guardar('lead', 1); recordarLead();
-      registrarRider(d).catch(function(){});
-      var pp = leer('perfil', {}); if (!pp.nombre) pp.nombre = d.nombre; if (!pp.mail) pp.mail = d.mail; guardar('perfil', pp);
-      entrar();
-    }).catch(function(){
-      btn.disabled = false; btn.innerHTML = txt;
-      err.textContent = 'No se pudo enviar. Revisá tu conexión y probá de nuevo.'; err.hidden = false;
+    d.mail = d.mail.toLowerCase();
+    function seguir(){
+      enviarLead(d).then(function(){
+        guardar('lead', 1); recordarLead();
+        registrarRider(d).catch(function(){});
+        var pp = leer('perfil', {}); if (!pp.nombre) pp.nombre = d.nombre; if (!pp.mail) pp.mail = d.mail; guardar('perfil', pp);
+        entrar();
+      }).catch(function(){
+        btn.disabled = false; btn.innerHTML = txt;
+        err.textContent = 'No se pudo enviar. Revisá tu conexión y probá de nuevo.'; err.hidden = false;
+      });
+    }
+    if (!window.BramAlta) return seguir();
+    if (paso === 'codigo') {
+      BramAlta.verificar(d.mail, f.codigo.value.replace(/\D/g, '')).then(function(r){
+        if (r.ok) { evento('bramador_lead_codigo_ok'); return seguir(); }
+        if (r.motivo === 'vencido') { paso = 'datos'; el.querySelector('#bCodC').hidden = true; f.codigo.required = false; }
+        falloAlta(r, btn, txt, err);
+      });
+      return;
+    }
+    BramAlta.pedir({nombre: d.nombre, apellido: d.apellido, mail: d.mail, origen: 'app' + (instalada() ? ' instalada' : ''), sitio: f.sitio.value, ms: Date.now() - abierto}).then(function(r){
+      if (!r.ok) { evento('bramador_lead_rechazo', {motivo: r.motivo || 'error'}); return falloAlta(r, btn, txt, err); }
+      if (r.trampa) return entrar();
+      if (r.codigo) {
+        paso = 'codigo'; el.querySelector('#bCodC').hidden = false; f.codigo.required = true; f.codigo.value = '';
+        btn.disabled = false; btn.textContent = 'Confirmar código';
+        err.textContent = 'Te mandamos un código a ' + d.mail + '. Si no llega en un minuto, mirá en spam.'; err.hidden = false;
+        f.codigo.focus(); return;
+      }
+      seguir();
     });
   });
 }
@@ -2437,6 +2473,7 @@ document.addEventListener('submit', function(e){
 // y poner el mismo número en version.json.
 // La app se actualiza sola al abrirla; la primera vez que abre la versión nueva, muestra qué cambió.
 var NOVEDADES = [
+  {v: '1.33', fecha: '29/11', cambios: ['Registro más seguro: ahora revisamos que el nombre y el mail sean reales para frenar los registros falsos.']},
   {v: '1.32', fecha: '20/11', cambios: ['Nuevo: Radar de tormentas. Sobre el mapa satelital del río ves la lluvia y las tormentas de las próximas 6 horas, los rayos que están cayendo y el viento moviéndose. Tocá play y mirá cómo avanza. Lo abrís desde Hoy.']},
   {v: '1.31', fecha: '19/11', cambios: ['La altura real del río, medida en San Fernando, contra la marea de la tabla. En Mi spot ves las dos curvas y la diferencia; en Hoy te avisa si hay bajante o río crecido por sudestada.']},
   {v: '1.30', fecha: '18/11', cambios: ['Temperatura del agua medida por satélite frente a cada spot, con el traje que conviene y si el agua se está calentando o enfriando. La ves en Hoy y en Mi spot.']},

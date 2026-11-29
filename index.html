@@ -2171,6 +2171,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 .bram-lead__f input{min-height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.18);width:100%;background:rgba(255,255,255,.06);color:#F7F4EC;font:500 16px 'DM Sans',sans-serif;padding:0 14px;text-transform:none;letter-spacing:0}
 .bram-lead__f input:focus{outline:2px solid #FF5A2C;outline-offset:1px;border-color:transparent}
 .bram-lead__f .nx-btn{grid-column:1/-1;width:100%;min-height:54px;font-size:17px;margin-top:6px}
+.bram-lead__cf{grid-column:1/-1}.bram-lead__cf:empty{display:none}
 .bram-lead__err{grid-column:1/-1;margin:0;font-size:13px;font-weight:700;color:#FFC531}
 .bram-lead__bot{position:absolute;left:-9999px}
 .bram-lead__ya{grid-column:1/-1;background:none;border:0;color:#22C3A6;font:700 15px 'DM Sans',sans-serif;text-decoration:underline;text-underline-offset:3px;padding:8px 0 0;cursor:pointer}
@@ -2221,12 +2222,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <label data-nuevo>Nombre<input name="nombre" required autocomplete="given-name" maxlength="60"></label>
       <label data-nuevo>Apellido<input name="apellido" required autocomplete="family-name" maxlength="60"></label>
       <label class="ancho">Mail<input name="mail" type="email" required autocomplete="email" maxlength="120"></label>
+      <label class="ancho" data-codigo hidden>Código de 6 números que te mandamos por mail<input name="codigo" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code"></label>
+      <div class="bram-lead__cf ancho"></div>
       <p class="bram-lead__err" hidden></p>
       <button class="nx-btn nx-btn--signal" type="submit">Ir a Bramador</button>
       <button type="button" class="bram-lead__ya" data-ya>¿Ya usás Bramador? Entrá solo con tu mail</button>
     </form>
   </div>
 </dialog>
+<script src="/bramador/alta.js" defer></script>
 <script>
 (function(){
   var tabs=document.querySelectorAll('.bram__tabs button');
@@ -2235,7 +2239,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   if(/Android/i.test(navigator.userAgent))ver('android');
   // Google Analytics: cuántos tocan "Instalá Bramador" (y los links de los pasos).
   // Antes de ir a Bramador se piden nombre, apellido y mail (una sola vez: queda guardado en el navegador).
-  var dlg=document.getElementById('bramLead'),fl=dlg&&dlg.querySelector('form'),destino='/bramador/';
+  var dlg=document.getElementById('bramLead'),fl=dlg&&dlg.querySelector('form'),destino='/bramador/',abierto=Date.now(),paso='datos';
   function yaDejo(){if(/(?:^|;\s*)bram_lead=1/.test(document.cookie))return true;try{return localStorage.getItem('bram_lead')==='1'}catch(e){return false}}
   function ir(){location.href=destino}
   function marcar(ev){try{localStorage.setItem('bram_lead','1')}catch(e){}fetch('/api/bramador-recordar',{method:'POST',keepalive:true}).catch(function(){});
@@ -2247,7 +2251,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     dlg.querySelector('.bram-lead__s').textContent=v?'El mismo que usaste en la app.':tx.s;
     fl.querySelector('button[type="submit"]').textContent=v?'Entrar':'Ir a Bramador';
     fl.querySelector('[data-ya]').textContent=v?'Es mi primera vez':'¿Ya usás Bramador? Entrá solo con tu mail';
-    fl.querySelector('.bram-lead__err').hidden=true}
+    fl.querySelector('.bram-lead__err').hidden=true;paso='datos';fl.querySelector('[data-codigo]').hidden=true;fl.elements.codigo.required=false}
   function registrado(mail){return fetch('https://pfwazngwcvirdeyamvsd.supabase.co/rest/v1/rpc/bram_mail_registrado',{method:'POST',
     headers:{apikey:'sb_publishable_5wLxVtnFy4IMOAMK_rzZ-A_cZ1TSOeV','Content-Type':'application/json'},body:JSON.stringify({p_mail:mail})})
     .then(function(r){if(!r.ok)throw 0;return r.json()})}
@@ -2256,7 +2260,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     if(yaDejo()||!dlg||typeof dlg.showModal!=='function')return;
     ev.preventDefault();destino=a.getAttribute('href');
     fl.elements.origen.value=location.pathname+(a.id==='bramCta'?' · botón':' · pasos');
-    dlg.showModal();fl.elements.nombre.focus();
+    dlg.showModal();abierto=Date.now();fl.elements.nombre.focus();if(window.BramAlta)BramAlta.captcha(fl.querySelector('.bram-lead__cf'));
   })});
   if(dlg){
     dlg.querySelector('[data-cerrar]').addEventListener('click',function(){dlg.close()});
@@ -2270,9 +2274,23 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           if(ok){marcar('lead_bramador_regreso');return ir()}
           btn.disabled=false;modo(false);err.textContent='No encontramos ese mail en Bramador. Completá tu nombre y apellido.';err.hidden=false;fl.elements.nombre.focus()})
         .catch(function(){btn.disabled=false;btn.textContent='Entrar';err.textContent='No se pudo revisar. Probá de nuevo.';err.hidden=false});return}
-      fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(fl)).toString()})
+      // Antispam (29/11): trampa, límite por IP, nombre y mail con sentido, código por mail y captcha invisible.
+      var E=fl.elements,d={nombre:E.nombre.value.trim(),apellido:E.apellido.value.trim(),mail:E.mail.value.trim().toLowerCase(),origen:E.origen.value,sitio:E['bot-field'].value,ms:Date.now()-abierto};
+      function fallo(r,txt){btn.disabled=false;btn.textContent=txt;err.textContent=window.BramAlta?BramAlta.mensaje(r):'No se pudo enviar. Probá de nuevo.';err.hidden=false;
+        if(r&&r.motivo==='mail'&&r.sugerencia){E.mail.value=r.sugerencia}
+        var f={nombre:E.nombre,apellido:E.apellido,mail:E.mail,desechable:E.mail,codigo:E.codigo}[r&&r.motivo];if(f)f.focus()}
+      function enviar(){return fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({'form-name':'leads-bramador',nombre:d.nombre,apellido:d.apellido,mail:d.mail,origen:d.origen,'bot-field':d.sitio}).toString()})
         .then(function(r){if(!r.ok)throw 0;marcar('lead_bramador');ir()})
-        .catch(function(){btn.disabled=false;btn.textContent='Ir a Bramador';err.textContent='No se pudo enviar. Probá de nuevo.';err.hidden=false});
+        .catch(function(){fallo(null,'Ir a Bramador')})}
+      if(paso==='codigo'){BramAlta.verificar(d.mail,E.codigo.value.replace(/\D/g,'')).then(function(r){if(r.ok)return enviar();
+          if(r.motivo==='vencido'){paso='datos';fl.querySelector('[data-codigo]').hidden=true;E.codigo.required=false}fallo(r,r.motivo==='vencido'?'Ir a Bramador':'Confirmar')});return}
+      if(!window.BramAlta)return enviar();
+      BramAlta.pedir(d).then(function(r){
+        if(!r.ok)return fallo(r,'Ir a Bramador');
+        if(r.trampa){return ir()}
+        if(r.codigo){paso='codigo';var c=fl.querySelector('[data-codigo]');c.hidden=false;E.codigo.required=true;E.codigo.value='';
+          btn.disabled=false;btn.textContent='Confirmar';err.textContent='Te mandamos un código a '+d.mail+'. Si no llega en un minuto, mirá en spam.';err.hidden=false;E.codigo.focus();return}
+        enviar()});
     });
   }
 })();
