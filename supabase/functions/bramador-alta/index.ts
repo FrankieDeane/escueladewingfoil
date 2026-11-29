@@ -25,7 +25,7 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 const sb = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '');
 const ORIGENES = ['https://www.escueladewingfoil.com.ar', 'https://escueladewingfoil.com.ar'];
 const CORS = (o: string | null) => ({
-  'Access-Control-Allow-Origin': o && (ORIGENES.includes(o) || /^https:\/\/[a-z0-9-]+--escueladewingfoil\.netlify\.app$/.test(o) || /^http:\/\/localhost(:\d+)?$/.test(o)) ? o : ORIGENES[0],
+  'Access-Control-Allow-Origin': o && (ORIGENES.includes(o) || /^https:\/\/[a-z0-9-]+--(escueladewingfoil|universidad-wingfoil)\.netlify\.app$/.test(o) || /^http:\/\/localhost(:\d+)?$/.test(o)) ? o : ORIGENES[0],
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Access-Control-Allow-Headers': 'content-type, apikey, authorization, x-client-info',
   'Vary': 'Origin',
