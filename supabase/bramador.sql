@@ -455,3 +455,124 @@ language sql security definer set search_path = '' as $$ delete from public.bram
 -- Llave pública VAPID para que la app se suscriba (la privada nunca sale de bram_config).
 create or replace function public.bram_push_clave() returns text
 language sql stable security definer set search_path = '' as $$ select valor from public.bram_config where clave = 'vapid_pub' $$;
+
+-- ─── Antispam del registro (29/11) ──────────────────────────────────────────
+-- Desde el 15/11 entraban registros falsos ("Jdjdjd", mails "@hdjd.cim").
+-- Ahora todo registro pasa por la función bramador-alta (Supabase Edge):
+--   1. campo trampa invisible (si viene lleno, se simula éxito y no se guarda nada)
+--   2. máximo 3 intentos cada 5 minutos por IP
+--   3. nombre y apellido con sentido, mail con formato estricto, sin dominios
+--      descartables ni errores típicos (hotmail.con), y el dominio tiene que
+--      recibir mails (MX); si hay llave de mail, además un código de 6 números
+--   4. captcha invisible de Cloudflare (Turnstile) si está la llave
+-- bram_registrar solo guarda nombre/apellido/mail si ese mail pasó el control
+-- (o ya era de un rider). Si no, el teléfono igual funciona, pero sin datos.
+--
+-- Llaves opcionales en bram_config (nunca en el repo):
+--   turnstile_sitekey / turnstile_secret → prende el captcha
+--   brevo_key + mail_remitente (o resend_key + mail_remitente) → prende el código por mail
+create table if not exists public.bram_altas_intentos (
+  id bigint generated always as identity primary key,
+  t timestamptz not null default now(), ip text, que text, motivo text
+);
+create index if not exists bram_altas_intentos_ip on public.bram_altas_intentos (ip, t);
+create table if not exists public.bram_altas (
+  mail text primary key,
+  nombre text, apellido text, origen text, ip text,
+  estado text not null default 'validado' check (estado in ('validado','codigo','verificado')),
+  codigo_hash text, intentos int not null default 0, vence timestamptz,
+  creado timestamptz not null default now(), t timestamptz not null default now()
+);
+create table if not exists public.bram_desechables (dominio text primary key);
+alter table public.bram_altas_intentos enable row level security;
+alter table public.bram_altas enable row level security;
+alter table public.bram_desechables enable row level security;
+revoke all on public.bram_altas_intentos, public.bram_altas, public.bram_desechables from anon, authenticated;
+
+insert into public.bram_desechables(dominio) select unnest(array[
+ 'mailinator.com','mailinator.net','mailinator2.com','yopmail.com','yopmail.fr','yopmail.net','cool.fr.nf','jetable.fr.nf','nospam.ze.tc',
+ 'nomail.xl.cx','mega.zik.dj','speed.1s.fr','courriel.fr.nf','moncourrier.fr.nf','monemail.fr.nf','monmail.fr.nf',
+ 'guerrillamail.com','guerrillamail.net','guerrillamail.org','guerrillamail.biz','guerrillamail.de','guerrillamailblock.com','grr.la','sharklasers.com','pokemail.net','spam4.me',
+ 'temp-mail.org','temp-mail.io','tempmail.com','tempmail.net','tempmail.dev','tempmailo.com','tempmail.plus','tempr.email','tempail.com','temp-mail.ru',
+ '10minutemail.com','10minutemail.net','10minutemail.co.uk','10minemail.com','20minutemail.com','30minutemail.com','minutemail.com',
+ 'throwawaymail.com','trashmail.com','trashmail.net','trashmail.de','trashmail.me','trash-mail.com','wegwerfmail.de','wegwerfmail.net',
+ 'dispostable.com','discard.email','discardmail.com','fakeinbox.com','fakemail.net','fake-mail.net','emailfake.com','fakemailgenerator.com',
+ 'getnada.com','nada.email','getairmail.com','maildrop.cc','mailnesia.com','mailcatch.com','mintemail.com','mohmal.com','mytemp.email',
+ 'spambox.us','spamgourmet.com','spamex.com','mailnull.com','incognitomail.org','anonbox.net','burnermail.io','33mail.com',
+ 'emailondeck.com','moakt.com','tmail.ws','tmails.net','tmpmail.org','tmpmail.net','tmpeml.com','inboxkitten.com','harakirimail.com',
+ 'mailpoof.com','mail.tm','mail.gw','emltmp.com','byom.de','owlymail.com','linshiyouxiang.net','dropmail.me','10mail.org','yomail.info',
+ 'luxusmail.org','spamdecoy.net','mvrht.com','mailtemp.info','tempinbox.com','spambog.com','spambog.de','trbvm.com','eyepaste.com',
+ 'mailforspam.com','mailexpire.com','tempemail.net','temporaryemail.net','temporarymail.com','instantemailaddress.com','crazymailing.com',
+ 'mailsac.com','correotemporal.org','email-temp.com','tempmailaddress.com','vomoto.com','dodgit.com','sneakemail.com','mailmoat.com',
+ 'example.com','example.org','example.net','test.com','prueba.com','correo.com','asd.com','asdf.com','aaa.com','abc.com','qwe.com','xxx.com'
+]) on conflict do nothing;
+
+create or replace function public._bram_nombre_ok(p text) returns boolean
+language sql immutable set search_path = '' as $$
+  select length(btrim(coalesce(p,''))) between 2 and 60
+    and btrim(p) ~* '[aeiouyáéíóúüàèìòù]'                 -- tiene al menos una vocal
+    and btrim(p) !~ '[0-9@_/\\<>{}\[\]=+*#$%^&|~]'          -- sin números ni símbolos
+    and lower(btrim(p)) !~ '^(.)\1+$'                       -- no "aaa"
+    and lower(btrim(p)) !~ '^(.{1,3})\1{2,}$'                -- no "jdjdjd", "asasas"
+    and lower(btrim(p)) not in ('asd','asdf','qwe','qwerty','test','prueba','xxx','nn','no','na','nada','aa','ee')
+$$;
+
+create or replace function public._bram_mail_ok(p text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select length(coalesce(p,'')) between 6 and 120
+    and lower(btrim(p)) ~ '^[a-z0-9]([a-z0-9._%+-]{0,62}[a-z0-9_-])?@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,24}$'
+    and lower(btrim(p)) !~ '\.\.'
+    and split_part(lower(btrim(p)),'@',2) not in ('gmail.co','gmail.con','gmail.cm','gmail.om','gmial.com','gmai.com','gamil.com','gmal.com','gmil.com',
+      'gmaill.com','gmail.comm','gmail.com.ar','gnail.com','hmail.com','gm.com.ar','gmm.com','g.com','gmail.cim','hotmail.con','hotmail.comu','hotmial.com',
+      'hotmai.com','hotmal.com','hotmil.com','hotmail.co','hormail.com','homail.com','yahoo.con','yaho.com','outlok.com','outlook.con','icloud.con','iclod.com')
+    and not exists (select 1 from public.bram_desechables d where d.dominio = split_part(lower(btrim(p)),'@',2))
+$$;
+
+-- El mail pasó el control de bramador-alta (o ya era de un rider registrado).
+create or replace function public._bram_alta_ok(p_mail text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select public._bram_mail_ok(p_mail) and (
+    exists (select 1 from public.bram_altas a where a.mail = lower(btrim(p_mail))
+      and (a.estado = 'verificado' or (a.estado = 'validado'
+           and not exists (select 1 from public.bram_config c where c.clave in ('brevo_key','resend_key') and coalesce(c.valor,'') <> ''))))
+    or exists (select 1 from public.bram_riders r where lower(btrim(r.mail)) = lower(btrim(p_mail))
+      and public._bram_nombre_ok(r.nombre)))
+$$;
+
+create or replace function public.bram_registrar(p_id uuid, p_token text, p_nombre text, p_apellido text, p_mail text)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare v_ip text := public._bram_ip(); v_ok boolean := false;
+begin
+  if p_token is null or length(p_token) < 24 then return false; end if;
+  -- Solo se guardan nombre, apellido y mail si el mail pasó el control.
+  if nullif(btrim(coalesce(p_mail,'')),'') is not null then
+    v_ok := public._bram_alta_ok(p_mail)
+            and (nullif(btrim(coalesce(p_nombre,'')),'') is null or public._bram_nombre_ok(p_nombre))
+            and (nullif(btrim(coalesce(p_apellido,'')),'') is null or public._bram_nombre_ok(p_apellido));
+  end if;
+  if exists(select 1 from public.bram_riders where id = p_id) then
+    if not public._bram_rider_ok(p_id, p_token) then return false; end if;
+    update public.bram_riders set
+      nombre = case when v_ok then coalesce(nullif(left(btrim(p_nombre),60),''), nombre) else nombre end,
+      apellido = case when v_ok then coalesce(nullif(left(btrim(p_apellido),60),''), apellido) else apellido end,
+      mail = case when v_ok then lower(left(btrim(p_mail),120)) else mail end,
+      visto = now()
+      where id = p_id;
+  else
+    -- Tope de teléfonos nuevos por IP (un club con wifi compartido entra holgado).
+    if (select count(*) from public.bram_altas_intentos where que = 'rider' and ip = v_ip and t > now() - interval '5 minutes') >= 10 then
+      return false;
+    end if;
+    insert into public.bram_altas_intentos (ip, que, motivo) values (v_ip, 'rider', case when v_ok then 'ok' else 'sin-datos' end);
+    insert into public.bram_riders(id, token_hash, nombre, apellido, mail)
+      values (p_id, encode(extensions.digest(p_token, 'sha256'), 'hex'),
+        case when v_ok then nullif(left(btrim(p_nombre),60),'') end,
+        case when v_ok then nullif(left(btrim(p_apellido),60),'') end,
+        case when v_ok then lower(left(btrim(p_mail),120)) end);
+  end if;
+  return true;
+end $$;
+
+-- Para la función bramador-alta (usa la llave de servicio, nunca el navegador).
+revoke all on function public._bram_nombre_ok(text), public._bram_mail_ok(text), public._bram_alta_ok(text) from public, anon, authenticated;
+grant execute on function public._bram_nombre_ok(text), public._bram_mail_ok(text), public._bram_alta_ok(text) to service_role;
