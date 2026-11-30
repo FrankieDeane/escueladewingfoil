@@ -1516,7 +1516,9 @@ html[data-page="trips"] [data-pg]:not([data-pg~="trips"]){display:none!important
 .tr-final{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:clamp(24px,3vw,40px);padding:clamp(18px,2.4vw,28px);border-radius:24px;background:var(--surface-2)}
 .tr-final p{margin:0;font-size:clamp(22px,2.4vw,30px);line-height:1.1;max-width:560px}
 .tr-dest--pronto{padding-top:0}
-.tr-brasil{position:relative;overflow:hidden;border-radius:24px;padding:clamp(28px,4vw,48px);min-height:220px;display:grid;gap:8px;align-content:end;color:#F7F4EC;background:radial-gradient(80% 120% at 90% 10%,#FFC531 0%,transparent 45%),linear-gradient(135deg,#0F5C6B 0%,#0E7C5A 55%,#0B1A22 100%)}
+.tr-brasil{position:relative;overflow:hidden;border-radius:24px;padding:clamp(28px,4vw,48px);min-height:220px;display:grid;gap:8px;align-content:end;color:#F7F4EC;isolation:isolate;background:#0B1A22;min-height:300px}
+.tr-brasil__bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.tr-brasil::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(11,26,34,.88) 0%,rgba(11,26,34,.35) 60%,rgba(11,26,34,.1) 100%)}
 .tr-brasil .tr-badge{position:absolute;top:18px;right:18px}
 .tr-brasil .nx-m{color:#FFC531}
 .tr-brasil h2{margin:0;font-size:clamp(44px,7vw,96px);line-height:.9}
@@ -4105,7 +4107,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <section class="tr-dest tr-dest--pronto" data-pg="trips" id="trip-brasil">
   <div class="nx-wrap">
-    <div class="tr-brasil"><span class="tr-badge">Próximamente</span><span class="nx-m">Destino 02</span><h2 class="nx-d">Brasil</h2><p>Viento constante, agua cálida y lagunas planas. Estamos armando el próximo trip.</p></div>
+    <div class="tr-brasil"><img class="tr-brasil__bg" src="/assets/img/trips/brasil-800.jpg" alt="" loading="lazy"/><span class="tr-badge">Próximamente</span><span class="nx-m">Destino 02</span><h2 class="nx-d">Brasil</h2><p>Viento constante, agua cálida y lagunas planas. Estamos armando el próximo trip.</p></div>
   </div>
 </section>
 <a class="tr-flota" data-pg="trips" href="https://wa.me/5491138101625?text=Hola%20La%20Olita%2C%20vengo%20de%20la%20web%20Escuela%20de%20Wingfoil.%20Estoy%20interesado%20en%20el%20trip%20a%20Chapadmalal%20y%20me%20gustar%C3%ADa%20saber%20m%C3%A1s%20sobre%20precios%2C%20fechas%20y%20actividades.%20%C2%BFMe%20podr%C3%ADan%20pasar%20un%20resumen%3F" target="_blank" rel="noopener" aria-label="Consultar el trip por WhatsApp"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg><span>Consultar</span></a>
