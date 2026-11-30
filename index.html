@@ -1604,6 +1604,42 @@ html[data-page="trips"][data-theme="dark"]{--tr-azul:#6F9BFF;--tr-sol:#FF9A4D;--
 html.tr-tabla-on,html.tr-tabla-on *{cursor:none!important}
 html.tr-tabla-on input,html.tr-tabla-on textarea,html.tr-tabla-on select{cursor:text!important}
 @media(prefers-reduced-motion:reduce){.tr-band__g,.tr-sol__rayos,.tr-cerca__ruta path{animation:none}.tr-act,.tr-act__olas{transition:none}}
+/* Portada en el celu: más foto, sin botones arriba (queda el WhatsApp flotante) */
+.tr-story,.tr-cuenta,.tr-lead-m,.tr-desliza{display:none}
+@media(max-width:640px){
+  html[data-page="trips"] .tr-intro{min-height:88svh;display:flex;align-items:flex-end;padding-top:120px;padding-bottom:28px}
+  html[data-page="trips"] .tr-intro>.nx-wrap{width:100%}
+  .tr-intro::after{background:linear-gradient(180deg,rgba(11,26,34,.35) 0%,rgba(11,26,34,0) 22%,rgba(11,26,34,.1) 45%,rgba(11,26,34,.78) 78%,rgba(11,26,34,.92) 100%)!important}
+  .tr-intro .nx-intro__bg{object-position:62% 50%}
+  .tr-intro .tr-cta,.tr-intro .nx-lead,.tr-intro .nx-m{display:none}
+  .tr-intro .tr-lead-m{display:block;margin:0;font-size:18px;font-weight:600;line-height:1.35;color:#F7F4EC;text-shadow:0 2px 12px rgba(0,0,0,.4)}
+  .tr-intro .nx-intro__t{font-size:52px;text-shadow:0 4px 24px rgba(0,0,0,.35)}
+  .tr-intro .nx-stack{gap:14px}
+}
+/* Portada del celu: tipo historia de Instagram */
+@media(max-width:640px){
+  html.tr-power[data-page="trips"] .tr-intro{min-height:100svh}
+  html.tr-power .tr-story{display:block;position:absolute;inset:0;z-index:-2}
+  html.tr-power .tr-story img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease}
+  html.tr-power .tr-story img.on{opacity:1;animation:trKen 5s ease-out both}
+  html.tr-power .tr-intro .nx-intro__bg.on{animation:trKen 5s ease-out both}
+  html.tr-power .tr-intro .nx-intro__bg.off{opacity:0;transition:opacity .9s}
+  @keyframes trKen{from{transform:scale(1.12)}to{transform:scale(1)}}
+  html.tr-power .tr-story__bars{position:absolute;top:116px;left:14px;right:14px;display:flex;gap:5px;z-index:3}
+  html.tr-power .tr-story__bars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.35);overflow:hidden;position:relative}
+  html.tr-power .tr-story__bars i::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left}
+  html.tr-power .tr-story__bars i.ya::after{transform:none}
+  html.tr-power .tr-story__bars i.ahora::after{animation:trBarra 4.6s linear forwards}
+  @keyframes trBarra{to{transform:none}}
+  html.tr-power .tr-story__cap{position:absolute;top:132px;left:14px;z-index:3;padding:6px 12px;border-radius:999px;background:rgba(11,26,34,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:700 13px/1.2 'DM Sans',sans-serif}
+  html.tr-power .tr-cuenta{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;padding:8px 14px;border-radius:999px;background:#F08A3C;color:#0B1A22;font-size:14px;font-weight:700;box-shadow:0 8px 24px rgba(240,138,60,.45);animation:trLatido 2.4s ease-in-out infinite}
+  html.tr-power .tr-cuenta b{font-weight:900}
+  @keyframes trLatido{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+  html.tr-power .tr-intro .nx-intro__t{font-size:50px}
+  html.tr-power .tr-desliza{display:none;flex-direction:column;align-items:center;gap:2px;margin-top:6px;color:#F7F4EC;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;align-self:center;animation:trDesliza 1.8s ease-in-out infinite}
+  @keyframes trDesliza{0%,100%{transform:translateY(0);opacity:.9}50%{transform:translateY(6px);opacity:.6}}
+}
+@media(max-width:640px) and (prefers-reduced-motion:reduce){html.tr-power .tr-story img.on,html.tr-power .tr-intro .nx-intro__bg.on,html.tr-power .tr-cuenta,html.tr-power .tr-desliza{animation:none}}
 /* WhatsApp flotante: flota como sobre el agua, con pulso y burbuja */
 .tr-flota{display:none}
 html[data-page="trips"] .tr-flota{border:0!important;position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px) + var(--bram-lift,0px));z-index:125;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
@@ -4214,15 +4250,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- ============================================================ TRIPS (Escuela de Wingfoil × La Olita) ============================================================ -->
 <section class="nx-intro nx-intro--foto tr-intro" data-pg="trips" id="pagina-trips">
   <img class="nx-intro__bg" src="/assets/img/trips/hero.jpg" alt="" fetchpriority="high"/>
+  <div class="tr-story" aria-hidden="true"><img src="/assets/img/trips/m-acantilado.jpg" alt="" loading="lazy"/><img src="/assets/img/trips/m-galeria.jpg" alt="" loading="lazy"/><img src="/assets/img/trips/fogon-xl.jpg" alt="" loading="lazy"/><div class="tr-story__bars"><i></i><i></i><i></i><i></i></div><span class="tr-story__cap">Olas en Chapadmalal</span></div>
   <div class="nx-wrap nx-intro__grid">
     <div class="nx-stack">
     <div class="tr-logos" aria-label="Escuela de Wingfoil y La Olita"><span class="tr-logo tr-logo--ewf"><svg width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M18 16 C14 10 7 8 2 10 C7 11 12 13 15 17 Z" fill="currentColor" opacity=".9"/><path d="M18 16 C22 10 29 8 34 10 C29 11 24 13 21 17 Z" fill="currentColor" opacity=".75"/><path d="M15 17 C16 19 18 20 20 19 L21 17 C20 18 18 18.5 16 17.5 Z" fill="currentColor"/><circle cx="21.5" cy="16" r="2" fill="currentColor"/></svg><b>Escuela de Wingfoil</b></span><span class="tr-x" aria-hidden="true">×</span><span class="tr-logo tr-logo--olita"><img src="/assets/img/trips/la-olita-logo.png" alt="" width="34" height="34"/><b>La Olita</b></span></div>
     <span class="nx-m">Trips · Temporada diciembre a abril</span>
+    <span class="tr-cuenta">☀️ <b></b></span>
     <h1 class="nx-d nx-intro__t">Mar y campo en Chapadmalal.</h1>
+    <p class="tr-lead-m">Wingfoil, kite y surf con posada a 3 cuadras del mar.</p>
     <p class="nx-lead">Escuela de Wingfoil se une a La Olita, posada de mar a 3 cuadras de Playa Cruz del Sur, para una experiencia completa: descanso rodeado de naturaleza y clases de wingfoil, kitesurf, surf y surf foil en los mejores picos de la costa. De diciembre a abril, verano y otoño en el mar.</p>
     <div class="tr-cta"><a class="nx-btn tr-wa" href="https://wa.me/5491138101625?text=Hola%20La%20Olita%2C%20vengo%20de%20la%20web%20Escuela%20de%20Wingfoil.%20Estoy%20interesado%20en%20el%20trip%20a%20Chapadmalal%20y%20me%20gustar%C3%ADa%20saber%20m%C3%A1s%20sobre%20precios%2C%20fechas%20y%20actividades.%20%C2%BFMe%20podr%C3%ADan%20pasar%20un%20resumen%3F" target="_blank" rel="noopener" data-ga="trip_whatsapp" data-lugar="portada"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg>Consultar por WhatsApp</a><div class="tr-mail"><button type="button" class="nx-btn nx-btn--glass tr-mail__btn" data-lugar="portada" aria-expanded="false" aria-haspopup="true">Escribir un mail</button><div class="tr-mail__menu" hidden><span class="nx-m">Escribile a info@laolita.com</span><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=info@laolita.com&amp;su=Consulta%20Trip%20Chapadmalal%20-%20Escuela%20de%20Wingfoil&amp;body=Hola%20La%20Olita%2C%20vengo%20de%20la%20web%20Escuela%20de%20Wingfoil.%20Estoy%20interesado%20en%20el%20trip%20a%20Chapadmalal%20y%20me%20gustar%C3%ADa%20saber%20m%C3%A1s%20sobre%20precios%2C%20fechas%20y%20actividades.%20%C2%BFMe%20podr%C3%ADan%20pasar%20un%20resumen%3F" target="_blank" rel="noopener" data-via="gmail"><i aria-hidden="true">G</i>Abrir en Gmail</a><a href="https://outlook.live.com/mail/0/deeplink/compose?to=info@laolita.com&amp;subject=Consulta%20Trip%20Chapadmalal%20-%20Escuela%20de%20Wingfoil&amp;body=Hola%20La%20Olita%2C%20vengo%20de%20la%20web%20Escuela%20de%20Wingfoil.%20Estoy%20interesado%20en%20el%20trip%20a%20Chapadmalal%20y%20me%20gustar%C3%ADa%20saber%20m%C3%A1s%20sobre%20precios%2C%20fechas%20y%20actividades.%20%C2%BFMe%20podr%C3%ADan%20pasar%20un%20resumen%3F" target="_blank" rel="noopener" data-via="outlook"><i aria-hidden="true">O</i>Abrir en Outlook / Hotmail</a><a href="mailto:info@laolita.com?subject=Consulta%20Trip%20Chapadmalal%20-%20Escuela%20de%20Wingfoil&amp;body=Hola%20La%20Olita%2C%20vengo%20de%20la%20web%20Escuela%20de%20Wingfoil.%20Estoy%20interesado%20en%20el%20trip%20a%20Chapadmalal%20y%20me%20gustar%C3%ADa%20saber%20m%C3%A1s%20sobre%20precios%2C%20fechas%20y%20actividades.%20%C2%BFMe%20podr%C3%ADan%20pasar%20un%20resumen%3F" data-via="app"><i aria-hidden="true">✉</i>Usar mi app de mail</a><button type="button" data-via="copiar"><i aria-hidden="true">⧉</i><span>Copiar el mail</span></button></div></div></div>
     <nav class="nx-chips" aria-label="En esta página"><a class="nx-chip" href="#trip-chapadmalal">En el agua</a><a class="nx-chip" href="#trip-olita">La posada</a><a class="nx-chip" href="#trip-resenas">Reseñas</a><a class="nx-chip" href="#trip-mapa">Cómo llegar</a></nav>
     </div>
+    <a class="tr-desliza" href="#trip-chapadmalal"><span>Deslizá</span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 9c2.3 2.2 4.6 2.2 7 0s4.7-2.2 7 0M5 15c2.3 2.2 4.6 2.2 7 0s4.7-2.2 7 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a>
     <figure class="nx-intro__fig"><img src="/assets/img/trips/cartel-800.jpg" alt="Entrada de La Olita, en Chapadmalal" loading="lazy"/></figure>
   </div>
 </section>
@@ -4316,6 +4356,26 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   addEventListener('scroll',function(){ if(Math.abs(scrollY-y0)>60) cerrarTodo(); },{passive:true}); addEventListener('resize',function(){ cerrarTodo(); });
 })();
 
+/* Portada del celu: portada tipo historia (fotos que pasan solas, tocá para avanzar) */
+(function(){
+  var raiz=document.documentElement;
+  raiz.classList.add('tr-power');
+  var cu=document.querySelector('.tr-cuenta b');
+  if(cu){ var hoy=new Date(), ver=new Date(hoy.getFullYear(),11,21); if(hoy.getMonth()<2||(hoy.getMonth()===2&&hoy.getDate()<20)) ver=null;
+    var dias=ver?Math.ceil((ver-hoy)/864e5):0;
+    cu.parentNode.innerHTML='☀️ '+(dias>1?'<b>Faltan '+dias+' días</b>&nbsp;para el verano':(dias===1?'<b>Mañana</b>&nbsp;empieza el verano':'<b>Es verano</b>&nbsp;en Chapadmalal')); }
+  if(!window.matchMedia('(max-width:640px)').matches) return;
+  var sec=document.querySelector('.tr-intro'); if(!sec) return;
+  var fotos=[sec.querySelector('.nx-intro__bg')].concat([].slice.call(sec.querySelectorAll('.tr-story img')));
+  var caps=['Olas en Chapadmalal','Atardecer en el acantilado','Tu galería, tu hamaca','Fogón con la tribu'];
+  var bars=[].slice.call(sec.querySelectorAll('.tr-story__bars i')), cap=sec.querySelector('.tr-story__cap'), k=0, reloj=null;
+  function ir(n){ k=(n+fotos.length)%fotos.length;
+    fotos.forEach(function(f,i){ f.classList.toggle('on',i===k); if(i===0) f.classList.toggle('off',k!==0); });
+    bars.forEach(function(b,i){ b.className=i<k?'ya':''; if(i===k){ void b.offsetWidth; b.className='ahora'; } });
+    if(cap) cap.textContent=caps[k]; clearTimeout(reloj); reloj=setTimeout(function(){ if(raiz.getAttribute('data-page')==='trips') ir(k+1); else reloj=setTimeout(function(){ ir(k); },1000); },4600); }
+  sec.addEventListener('click',function(e){ if(e.target.closest('a,button')) return; var r=sec.getBoundingClientRect(); ir(e.clientX<r.left+r.width/3?k-1:k+1); });
+  ir(0);
+})();
 /* WhatsApp flotante: la burbuja aparece a los 3 s y vuelve a los 40 s */
 (function(){
   var f=document.querySelector('.tr-flota'); if(!f) return;
