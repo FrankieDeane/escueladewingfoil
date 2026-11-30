@@ -1502,12 +1502,40 @@ html[data-page="trips"] .tribu{display:none}
 .tr-ph:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
 @media(hover:none){.tr-ph::after{opacity:.85;transform:none;width:28px;height:28px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){.tr-ph img{transition:none}}
-.tr-acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.tr-act{border-radius:20px;overflow:hidden;background:var(--surface);border:1px solid var(--border)}
-.tr-act .tr-ph{aspect-ratio:4/3;height:auto;border-radius:0}
-.tr-act>div{padding:12px 14px 14px}
-.tr-act h3{margin:0 0 4px;font-size:22px}
-.tr-act p{margin:0;font-size:14px;line-height:1.4;color:var(--text-muted)}
+/* verano: sol, franjas de olas y tarjetas tipo póster */
+html[data-page="trips"]{--tr-azul:#2350B8;--tr-sol:#F08A3C;--tr-arena:#F3EAD6}
+html[data-page="trips"][data-theme="dark"]{--tr-azul:#6F9BFF;--tr-sol:#FF9A4D;--tr-arena:#0E2230}
+.tr-verano{background:var(--tr-arena);padding-top:0;position:relative;overflow:hidden}
+.tr-band{height:clamp(56px,7vw,96px);color:var(--tr-azul);overflow:hidden;pointer-events:none}
+.tr-band svg{display:block;width:100%;height:100%}
+.tr-band path{fill:none;stroke:currentColor;stroke-width:5;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.tr-band__g{animation:trOla 14s linear infinite}
+@keyframes trOla{to{transform:translateX(-600px)}}
+.tr-band--top{margin-bottom:clamp(18px,3vw,36px);transform:scaleY(-1)}
+.tr-band--bot{margin-top:clamp(28px,4vw,56px);margin-bottom:calc(-1*clamp(40px,5vw,72px))}
+.tr-head--sol{position:relative;padding-right:clamp(90px,14vw,190px)}
+.tr-head--sol h2{font-size:clamp(44px,7vw,96px);line-height:.9}
+.tr-head--sol p{font-size:18px}
+.tr-sol{position:absolute;right:0;top:-10px;width:clamp(90px,13vw,180px);height:auto;color:var(--tr-sol)}
+.tr-sol circle,.tr-sol rect{fill:currentColor}
+.tr-sol__rayos{transform-origin:60px 60px;animation:trSol 40s linear infinite}
+@keyframes trSol{to{transform:rotate(360deg)}}
+.tr-acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.4vw,18px)}
+.tr-act{position:relative;aspect-ratio:3/4;border-radius:28px;overflow:hidden;background:#0B1A22;box-shadow:0 14px 34px rgba(11,26,34,.18);transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s}
+.tr-act:nth-child(even){transform:translateY(22px)}
+.tr-act .tr-ph{position:absolute;inset:0;border-radius:0}
+.tr-act::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,22,52,.92) 0%,rgba(10,22,52,.55) 32%,rgba(10,22,52,0) 58%);pointer-events:none}
+.tr-act__olas{position:absolute;left:0;right:0;bottom:0;height:34%;color:rgba(243,234,214,.55);z-index:1;transform:translateY(102%);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.tr-act__olas path{stroke-width:3}
+.tr-act__txt{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:clamp(14px,1.6vw,22px);color:#F7F4EC;pointer-events:none}
+.tr-act__txt .nx-m{color:var(--tr-sol)!important;font-size:13px}
+.tr-act h3{margin:2px 0 6px;font-size:clamp(28px,2.6vw,38px);line-height:1}
+.tr-act p{margin:0;font-size:15px;line-height:1.4;color:rgba(247,244,236,.88)}
+.tr-act:hover{transform:translateY(-8px) rotate(-.8deg);box-shadow:0 26px 50px rgba(11,26,34,.3)}
+.tr-act:nth-child(even):hover{transform:translateY(12px) rotate(.8deg)}
+.tr-act:hover .tr-act__olas{transform:none}
+.tr-act .tr-ph::after{z-index:3;top:12px;bottom:auto}
+.tr-acts+.tr-gomon{margin-top:clamp(36px,4vw,52px)}
 .tr-gomon{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);margin-top:14px;border-radius:24px;overflow:hidden;background:#0B1A22;color:#F7F4EC}
 .tr-gomon .tr-ph{min-height:240px;border-radius:0}
 .tr-gomon>div{padding:clamp(22px,3vw,40px);display:grid;gap:8px;align-content:center}
@@ -1515,24 +1543,35 @@ html[data-page="trips"] .tribu{display:none}
 .tr-gomon p{margin:0;font-size:17px;line-height:1.5;color:rgba(247,244,236,.86)}
 .tr-gomon .nx-m{color:var(--signal)}
 .tr-dest--olita{background:var(--surface-2)}
-.tr-casa{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(18px,3vw,40px);align-items:start}
+.tr-casa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:stretch}
+.tr-cerca{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);border-radius:28px;overflow:hidden;background:#2350B8;color:#F7F4EC;box-shadow:0 18px 40px rgba(35,80,184,.25)}
+.tr-cerca__foto{position:relative;min-height:340px}
+.tr-cerca__foto .tr-ph{position:absolute;inset:0;border-radius:0}
+.tr-cerca__foto .tr-ph img{object-position:50% 40%}
+.tr-cerca__ruta{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.tr-cerca__ruta path{fill:none;stroke:#FFD23F;stroke-width:4;stroke-dasharray:2 10;stroke-linecap:round;vector-effect:non-scaling-stroke;animation:trRuta 1.2s linear infinite}
+@keyframes trRuta{to{stroke-dashoffset:-24}}
+.tr-cerca__pin{position:absolute;left:50%;transform:translateX(-50%);z-index:2;pointer-events:none;white-space:nowrap;padding:5px 10px;border-radius:999px;background:rgba(247,244,236,.95);color:#0B1A22;font-size:12px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.tr-cerca__pin--mar{top:10px}
+.tr-cerca__pin--casa{bottom:12px}
+.tr-cerca__txt{display:grid;align-content:center;gap:4px;padding:clamp(18px,2.4vw,32px)}
+.tr-cerca__txt b{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;font-size:clamp(34px,3.4vw,52px);line-height:.85;color:#F7F4EC}
+.tr-cerca__txt b span{font-size:clamp(110px,12vw,180px);line-height:.8;color:var(--tr-sol);letter-spacing:-.06em}
+.tr-cerca__txt p{margin:8px 0 0;font-size:clamp(20px,1.8vw,26px);font-weight:800;line-height:1.15}
+.tr-cerca__txt .tr-cerca__sub{margin:0;font-size:16px;font-weight:500;color:rgba(247,244,236,.85)}
+.tr-gal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:clamp(150px,15vw,210px);gap:10px;margin-top:clamp(20px,3vw,36px);grid-template-areas:"f f f c c b" "f f f u u b" "g g g k h h" "g g g k q q" "a a a r y y" "a a a r m w"}
+.tr-gal .tr-ph{border-radius:20px}
+.tr-gal .ga-f{grid-area:f}.tr-gal .ga-c{grid-area:c}.tr-gal .ga-b{grid-area:b}.tr-gal .ga-u{grid-area:u}.tr-gal .ga-g{grid-area:g}.tr-gal .ga-k{grid-area:k}.tr-gal .ga-h{grid-area:h}.tr-gal .ga-q{grid-area:q}.tr-gal .ga-a{grid-area:a}.tr-gal .ga-r{grid-area:r}.tr-gal .ga-y{grid-area:y}.tr-gal .ga-m{grid-area:m}.tr-gal .ga-w{grid-area:w}
+.tr-gal .ga-a img{object-position:50% 85%}
+.tr-gal .ga-g img{object-position:50% 60%}
 .tr-casa__txt{display:grid;gap:12px}
 .tr-casa h2{margin:0;font-size:clamp(34px,4.4vw,58px);line-height:.98}
 .tr-casa__lead{margin:0;font-size:18px;line-height:1.5;color:var(--text)}
-.tr-cerca{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:center;padding:10px;border-radius:20px;background:var(--surface);border:1px solid var(--border)}
-.tr-cerca .tr-ph{height:150px;border-radius:14px}
-.tr-cerca b{display:block;font-size:clamp(34px,4vw,48px);line-height:1;color:var(--signal)}
-.tr-cerca span{font-size:16px;font-weight:600;line-height:1.35}
 .tr-feats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tr-feats li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--border);font-size:14px;font-weight:700;line-height:1.3}
 .tr-feats li span{font-size:20px;flex-shrink:0}
 .tr-feats li.no{border-style:dashed;color:var(--text-muted)}
 .tr-casa__mas{margin:0;font-size:15px;color:var(--text-muted)}
-.tr-gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:130px;grid-auto-flow:dense;gap:8px}
-.tr-gal .tr-ph{border-radius:14px}
-.tr-gal .g-big{grid-column:span 2;grid-row:span 2}
-.tr-gal .g-tall{grid-row:span 2}
-.tr-gal .g-wide{grid-column:span 2}
 .tr-revs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .tr-rev{margin:0;display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:20px;background:var(--surface);border:1px solid var(--border)}
 .tr-rev__st{display:flex;gap:2px;color:#F5B700}
@@ -1543,13 +1582,24 @@ html[data-page="trips"] .tribu{display:none}
 .tr-rev b{display:block;font-size:14px}
 .tr-rev small{font-size:12px;color:var(--text-muted)}
 .tr-link{font-weight:800;color:var(--text);border-bottom:2px solid var(--signal);padding-bottom:2px}
-.tr-mapa{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(16px,3vw,32px);align-items:stretch}
+.tr-mapa{position:relative;border-radius:28px;overflow:hidden;background:var(--surface-2);box-shadow:0 18px 44px rgba(11,26,34,.16)}
 .tr-mapa__txt{display:grid;gap:10px;align-content:center;justify-items:start}
+.tr-mapa__card{position:absolute;left:20px;top:20px;z-index:2;max-width:360px;padding:22px;border-radius:22px;background:var(--surface);box-shadow:0 14px 34px rgba(0,0,0,.25)}
 .tr-mapa h2{margin:0;font-size:clamp(32px,4vw,52px);line-height:1}
 .tr-mapa p{margin:0;font-size:17px;color:var(--text-muted)}
-.tr-mapa__frame{width:100%;min-height:360px;border:0;border-radius:24px;background:var(--surface-2)}
+.tr-mapa__frame{display:block;width:100%;height:clamp(440px,68vh,640px);border:0}
 .tr-final{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:clamp(24px,3vw,40px);padding:clamp(18px,2.4vw,28px);border-radius:24px;background:var(--surface-2)}
 .tr-final p{margin:0;font-size:clamp(22px,2.4vw,30px);line-height:1.1;max-width:560px}
+.tr-mail{position:relative;display:inline-flex}
+.tr-mail__btn{cursor:pointer}
+.tr-mail__menu{position:fixed;left:0;top:0;z-index:950;max-width:calc(100vw - 24px);min-width:270px;display:grid;gap:2px;padding:10px;border-radius:20px;background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:0 20px 50px rgba(0,0,0,.28)}
+.tr-mail__menu[hidden]{display:none}
+.tr-mail__menu .nx-m{padding:4px 10px 8px;color:var(--text-muted)!important}
+.tr-mail__menu a,.tr-mail__menu button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 10px;border:0;border-radius:12px;background:none;color:inherit;font:inherit;font-weight:700;font-size:15px;text-align:left;cursor:pointer}
+.tr-mail__menu a:hover,.tr-mail__menu button:hover,.tr-mail__menu a:focus-visible,.tr-mail__menu button:focus-visible{background:var(--surface-2);outline:none}
+.tr-mail__menu i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:var(--tr-azul);color:#fff;font-style:normal;font-size:14px;font-weight:800}
+.tr-estela{position:fixed;inset:0;z-index:900;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.tr-band__g,.tr-sol__rayos,.tr-cerca__ruta path{animation:none}.tr-act,.tr-act__olas{transition:none}}
 .tr-flota{display:none}
 html[data-page="trips"] .tr-flota{position:fixed;right:16px;bottom:16px;z-index:60;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 18px;border-radius:999px;background:#25D366;color:#0B1A22;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .tr-lb{position:fixed;inset:0;z-index:1000;background:rgba(5,12,16,.94);display:grid;place-items:center;padding:56px 12px}
@@ -1562,16 +1612,32 @@ html[data-page="trips"] .tr-flota{position:fixed;right:16px;bottom:16px;z-index:
 .tr-lb__pie{position:absolute;bottom:14px;left:16px;right:16px;margin:0;text-align:center;color:rgba(255,255,255,.8);font-size:14px}
 html.tr-lb-on{overflow:hidden}
 @media(max-width:1100px){.tr-revs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(260px,80%);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.tr-rev{scroll-snap-align:start}}
-@media(max-width:960px){.tr-acts{grid-template-columns:repeat(2,minmax(0,1fr))}.tr-casa,.tr-mapa{grid-template-columns:1fr}}
+@media(max-width:960px){
+  .tr-acts{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 18px;margin-inline:-4px}.tr-act{flex:0 0 46%}
+  .tr-act{scroll-snap-align:start}.tr-act:nth-child(even),.tr-act:nth-child(even):hover,.tr-act:hover{transform:none}
+  .tr-act__olas{transform:none}
+  .tr-casa{grid-template-columns:1fr}
+  .tr-gal{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"f f c b" "f f u b" "g g k h" "g g k q" "a a r y" "a a r m" "w w w w"}
+  .tr-mapa__card{position:static;max-width:none;border-radius:0;box-shadow:none}
+}
 @media(max-width:640px){
-  .tr-gomon{grid-template-columns:1fr}.tr-gomon .tr-ph{min-height:0;aspect-ratio:16/9}
-  .tr-gal{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:120px}
+  .tr-gomon{margin-top:clamp(36px,4vw,52px)}
+.tr-gomon{grid-template-columns:1fr}.tr-gomon .tr-ph{min-height:0;aspect-ratio:16/9}
+  .tr-gal{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:150px;grid-template-areas:none;grid-auto-flow:dense;gap:8px}
+  .tr-gal .tr-ph{grid-area:auto;border-radius:16px}
+  .tr-gal .g-big{grid-column:span 2;grid-row:span 2}
+  .tr-gal .g-tall{grid-row:span 2}
   .tr-feats{grid-template-columns:1fr}
-  .tr-gal .g-wide{grid-column:auto}
-  .tr-act h3{font-size:19px}.tr-act p{font-size:13px}
+  .tr-act{flex-basis:80%}
+  .tr-cerca{grid-template-columns:1fr 1fr}
+  .tr-cerca__foto{min-height:300px}
+  .tr-cerca__txt b{flex-direction:column;gap:0;font-size:34px}
+  .tr-cerca__txt p{font-size:18px}
+  .tr-head--sol{padding-right:0}.tr-sol{width:84px;top:-30px;opacity:.9}
+  .tr-mail{flex:1 1 100%}.tr-mail .nx-btn{width:100%}
   .tr-cta .nx-btn{flex:1 1 100%}
   .tr-logo{font-size:13px}.tr-logo img,.tr-logo svg{width:28px;height:28px}
-  .tr-mapa__frame{min-height:300px}
+  .tr-mapa__frame{height:420px}
   .tr-lb__nav{top:auto;bottom:48px;transform:none}
 }
 [data-pg] + [data-pg]{border-top:1px solid var(--divider)}
@@ -4120,17 +4186,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <span class="nx-m">Trips · Temporada diciembre a abril</span>
     <h1 class="nx-d nx-intro__t">Mar y campo en Chapadmalal.</h1>
     <p class="nx-lead">Escuela de Wingfoil se une a La Olita, posada de mar a 3 cuadras de Playa Cruz del Sur, para una experiencia completa: descanso rodeado de naturaleza y clases de wingfoil, kitesurf, surf y surf foil en los mejores picos de la costa. De diciembre a abril, verano y otoño en el mar.</p>
-    <div class="tr-cta"><a class="nx-btn tr-wa" href="https://wa.me/5491138101625?text=Hola%20La%20Olita%2C%20vengo%20de%20la%20web%20Escuela%20de%20Wingfoil.%20Estoy%20interesado%20en%20el%20trip%20a%20Chapadmalal%20y%20me%20gustar%C3%ADa%20saber%20m%C3%A1s%20sobre%20precios%2C%20fechas%20y%20actividades.%20%C2%BFMe%20podr%C3%ADan%20pasar%20un%20resumen%3F" target="_blank" rel="noopener" data-ga="trip_whatsapp" data-lugar="portada"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg>Consultar por WhatsApp</a><a class="nx-btn nx-btn--glass" href="mailto:info@laolita.com?subject=Consulta%20Trip%20Chapadmalal%20-%20Escuela%20de%20Wingfoil&amp;body=Hola%20La%20Olita%2C%20vengo%20de%20la%20web%20Escuela%20de%20Wingfoil.%20Estoy%20interesado%20en%20el%20trip%20a%20Chapadmalal%20y%20me%20gustar%C3%ADa%20saber%20m%C3%A1s%20sobre%20precios%2C%20fechas%20y%20actividades.%20%C2%BFMe%20podr%C3%ADan%20pasar%20un%20resumen%3F" data-ga="trip_mail" data-lugar="portada">Escribir un mail</a></div>
+    <div class="tr-cta"><a class="nx-btn tr-wa" href="https://wa.me/5491138101625?text=Hola%20La%20Olita%2C%20vengo%20de%20la%20web%20Escuela%20de%20Wingfoil.%20Estoy%20interesado%20en%20el%20trip%20a%20Chapadmalal%20y%20me%20gustar%C3%ADa%20saber%20m%C3%A1s%20sobre%20precios%2C%20fechas%20y%20actividades.%20%C2%BFMe%20podr%C3%ADan%20pasar%20un%20resumen%3F" target="_blank" rel="noopener" data-ga="trip_whatsapp" data-lugar="portada"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg>Consultar por WhatsApp</a><div class="tr-mail"><button type="button" class="nx-btn nx-btn--glass tr-mail__btn" data-lugar="portada" aria-expanded="false" aria-haspopup="true">Escribir un mail</button><div class="tr-mail__menu" hidden><span class="nx-m">Escribile a info@laolita.com</span><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=info@laolita.com&amp;su=Consulta%20Trip%20Chapadmalal%20-%20Escuela%20de%20Wingfoil&amp;body=Hola%20La%20Olita%2C%20vengo%20de%20la%20web%20Escuela%20de%20Wingfoil.%20Estoy%20interesado%20en%20el%20trip%20a%20Chapadmalal%20y%20me%20gustar%C3%ADa%20saber%20m%C3%A1s%20sobre%20precios%2C%20fechas%20y%20actividades.%20%C2%BFMe%20podr%C3%ADan%20pasar%20un%20resumen%3F" target="_blank" rel="noopener" data-via="gmail"><i aria-hidden="true">G</i>Abrir en Gmail</a><a href="https://outlook.live.com/mail/0/deeplink/compose?to=info@laolita.com&amp;subject=Consulta%20Trip%20Chapadmalal%20-%20Escuela%20de%20Wingfoil&amp;body=Hola%20La%20Olita%2C%20vengo%20de%20la%20web%20Escuela%20de%20Wingfoil.%20Estoy%20interesado%20en%20el%20trip%20a%20Chapadmalal%20y%20me%20gustar%C3%ADa%20saber%20m%C3%A1s%20sobre%20precios%2C%20fechas%20y%20actividades.%20%C2%BFMe%20podr%C3%ADan%20pasar%20un%20resumen%3F" target="_blank" rel="noopener" data-via="outlook"><i aria-hidden="true">O</i>Abrir en Outlook / Hotmail</a><a href="mailto:info@laolita.com?subject=Consulta%20Trip%20Chapadmalal%20-%20Escuela%20de%20Wingfoil&amp;body=Hola%20La%20Olita%2C%20vengo%20de%20la%20web%20Escuela%20de%20Wingfoil.%20Estoy%20interesado%20en%20el%20trip%20a%20Chapadmalal%20y%20me%20gustar%C3%ADa%20saber%20m%C3%A1s%20sobre%20precios%2C%20fechas%20y%20actividades.%20%C2%BFMe%20podr%C3%ADan%20pasar%20un%20resumen%3F" data-via="app"><i aria-hidden="true">✉</i>Usar mi app de mail</a><button type="button" data-via="copiar"><i aria-hidden="true">⧉</i><span>Copiar el mail</span></button></div></div></div>
     <nav class="nx-chips" aria-label="En esta página"><a class="nx-chip" href="#trip-chapadmalal">En el agua</a><a class="nx-chip" href="#trip-olita">La posada</a><a class="nx-chip" href="#trip-resenas">Reseñas</a><a class="nx-chip" href="#trip-mapa">Cómo llegar</a></nav>
     </div>
     <figure class="nx-intro__fig"><img src="/assets/img/trips/cartel-800.jpg" alt="Entrada de La Olita, en Chapadmalal" loading="lazy"/></figure>
   </div>
 </section>
 
-<section class="tr-dest" data-pg="trips" id="trip-chapadmalal">
+<section class="tr-dest tr-verano" data-pg="trips" id="trip-chapadmalal">
+  <div class="tr-band tr-band--top" aria-hidden="true"><svg viewBox="0 0 1200 96" preserveAspectRatio="none"><g class="tr-band__g"><path d="M0,10 Q50.0,1 100.0,10 T200,10 T300,10 T400,10 T500,10 T600,10 T700,10 T800,10 T900,10 T1000,10 T1100,10 T1200,10 T1300,10 T1400,10 T1500,10 T1600,10 T1700,10 T1800,10 T1900,10 T2000,10 T2100,10 T2200,10 T2300,10 T2400,10"/><path d="M0,23 Q50.0,14 100.0,23 T200,23 T300,23 T400,23 T500,23 T600,23 T700,23 T800,23 T900,23 T1000,23 T1100,23 T1200,23 T1300,23 T1400,23 T1500,23 T1600,23 T1700,23 T1800,23 T1900,23 T2000,23 T2100,23 T2200,23 T2300,23 T2400,23"/><path d="M0,36 Q50.0,27 100.0,36 T200,36 T300,36 T400,36 T500,36 T600,36 T700,36 T800,36 T900,36 T1000,36 T1100,36 T1200,36 T1300,36 T1400,36 T1500,36 T1600,36 T1700,36 T1800,36 T1900,36 T2000,36 T2100,36 T2200,36 T2300,36 T2400,36"/><path d="M0,49 Q50.0,40 100.0,49 T200,49 T300,49 T400,49 T500,49 T600,49 T700,49 T800,49 T900,49 T1000,49 T1100,49 T1200,49 T1300,49 T1400,49 T1500,49 T1600,49 T1700,49 T1800,49 T1900,49 T2000,49 T2100,49 T2200,49 T2300,49 T2400,49"/><path d="M0,62 Q50.0,53 100.0,62 T200,62 T300,62 T400,62 T500,62 T600,62 T700,62 T800,62 T900,62 T1000,62 T1100,62 T1200,62 T1300,62 T1400,62 T1500,62 T1600,62 T1700,62 T1800,62 T1900,62 T2000,62 T2100,62 T2200,62 T2300,62 T2400,62"/><path d="M0,75 Q50.0,66 100.0,75 T200,75 T300,75 T400,75 T500,75 T600,75 T700,75 T800,75 T900,75 T1000,75 T1100,75 T1200,75 T1300,75 T1400,75 T1500,75 T1600,75 T1700,75 T1800,75 T1900,75 T2000,75 T2100,75 T2200,75 T2300,75 T2400,75"/></g></svg></div>
   <div class="nx-wrap">
-    <header class="tr-head"><span class="nx-m">En el agua · Chapadmalal</span><h2 class="nx-d">Cuatro deportes, un mar.</h2><p>Clases personalizadas o grupales, para arrancar de cero o subir de nivel.</p></header>
-    <div class="tr-acts"><article class="tr-act"><button type="button" class="tr-ph " data-full="/assets/img/trips/wingfoil-800.jpg" aria-label="Ver foto grande: Ala y tabla de wingfoil en la playa al atardecer"><img src="/assets/img/trips/wingfoil-800.jpg" alt="Ala y tabla de wingfoil en la playa al atardecer" loading="lazy"/></button><div><h3 class="nx-d">Wingfoil</h3><p>Con el viento de la costa: del primer vuelo a las primeras olas con ala.</p></div></article><article class="tr-act"><button type="button" class="tr-ph " data-full="/assets/img/trips/kite-xl.jpg" aria-label="Ver foto grande: Kitesurfista saltando sobre el mar"><img src="/assets/img/trips/kite-800.jpg" alt="Kitesurfista saltando sobre el mar" loading="lazy"/></button><div><h3 class="nx-d">Kitesurf</h3><p>Sesiones y clases para cuando el viento sopla fuerte en la playa.</p></div></article><article class="tr-act"><button type="button" class="tr-ph " data-full="/assets/img/trips/surffoil-xl.jpg" aria-label="Ver foto grande: Rider de surf foil en una ola de Chapadmalal"><img src="/assets/img/trips/surffoil-800.jpg" alt="Rider de surf foil en una ola de Chapadmalal" loading="lazy"/></button><div><h3 class="nx-d">Surf foil</h3><p>Volar sobre la ola con foil: menos esfuerzo, olas más largas.</p></div></article><article class="tr-act"><button type="button" class="tr-ph " data-full="/assets/img/trips/surf-xl.jpg" aria-label="Ver foto grande: Clase de surf en Chapadmalal"><img src="/assets/img/trips/surf-800.jpg" alt="Clase de surf en Chapadmalal" loading="lazy"/></button><div><h3 class="nx-d">Surf</h3><p>Surf de siempre, con olas para cada nivel en los picos de Chapadmalal.</p></div></article></div>
+    <header class="tr-head tr-head--sol"><svg class="tr-sol" viewBox="0 0 120 120" aria-hidden="true"><g class="tr-sol__rayos"><rect x="57" y="4" width="6" height="16" rx="3" transform="rotate(0 60 60)"/><rect x="57" y="4" width="6" height="16" rx="3" transform="rotate(30 60 60)"/><rect x="57" y="4" width="6" height="16" rx="3" transform="rotate(60 60 60)"/><rect x="57" y="4" width="6" height="16" rx="3" transform="rotate(90 60 60)"/><rect x="57" y="4" width="6" height="16" rx="3" transform="rotate(120 60 60)"/><rect x="57" y="4" width="6" height="16" rx="3" transform="rotate(150 60 60)"/><rect x="57" y="4" width="6" height="16" rx="3" transform="rotate(180 60 60)"/><rect x="57" y="4" width="6" height="16" rx="3" transform="rotate(210 60 60)"/><rect x="57" y="4" width="6" height="16" rx="3" transform="rotate(240 60 60)"/><rect x="57" y="4" width="6" height="16" rx="3" transform="rotate(270 60 60)"/><rect x="57" y="4" width="6" height="16" rx="3" transform="rotate(300 60 60)"/><rect x="57" y="4" width="6" height="16" rx="3" transform="rotate(330 60 60)"/></g><circle cx="60" cy="60" r="30"/></svg><span class="nx-m">En el agua · Chapadmalal · Verano 26/27</span><h2 class="nx-d">Cuatro deportes,<br/>un mar.</h2><p>Clases personalizadas o grupales, para arrancar de cero o subir de nivel.</p></header>
+    <div class="tr-acts"><article class="tr-act"><button type="button" class="tr-ph " data-full="/assets/img/trips/wingfoil-800.jpg" aria-label="Ver foto grande: Ala y tabla de wingfoil en la playa al atardecer"><img src="/assets/img/trips/wingfoil-800.jpg" alt="Ala y tabla de wingfoil en la playa al atardecer" loading="lazy"/></button><div class="tr-band tr-act__olas" aria-hidden="true"><svg viewBox="0 0 1200 80" preserveAspectRatio="none"><g class="tr-band__g"><path d="M0,10 Q40.0,3 80.0,10 T160,10 T240,10 T320,10 T400,10 T480,10 T560,10 T640,10 T720,10 T800,10 T880,10 T960,10 T1040,10 T1120,10 T1200,10 T1280,10 T1360,10 T1440,10 T1520,10 T1600,10 T1680,10 T1760,10 T1840,10 T1920,10 T2000,10 T2080,10 T2160,10 T2240,10 T2320,10 T2400,10"/><path d="M0,22 Q40.0,15 80.0,22 T160,22 T240,22 T320,22 T400,22 T480,22 T560,22 T640,22 T720,22 T800,22 T880,22 T960,22 T1040,22 T1120,22 T1200,22 T1280,22 T1360,22 T1440,22 T1520,22 T1600,22 T1680,22 T1760,22 T1840,22 T1920,22 T2000,22 T2080,22 T2160,22 T2240,22 T2320,22 T2400,22"/><path d="M0,34 Q40.0,27 80.0,34 T160,34 T240,34 T320,34 T400,34 T480,34 T560,34 T640,34 T720,34 T800,34 T880,34 T960,34 T1040,34 T1120,34 T1200,34 T1280,34 T1360,34 T1440,34 T1520,34 T1600,34 T1680,34 T1760,34 T1840,34 T1920,34 T2000,34 T2080,34 T2160,34 T2240,34 T2320,34 T2400,34"/><path d="M0,46 Q40.0,39 80.0,46 T160,46 T240,46 T320,46 T400,46 T480,46 T560,46 T640,46 T720,46 T800,46 T880,46 T960,46 T1040,46 T1120,46 T1200,46 T1280,46 T1360,46 T1440,46 T1520,46 T1600,46 T1680,46 T1760,46 T1840,46 T1920,46 T2000,46 T2080,46 T2160,46 T2240,46 T2320,46 T2400,46"/><path d="M0,58 Q40.0,51 80.0,58 T160,58 T240,58 T320,58 T400,58 T480,58 T560,58 T640,58 T720,58 T800,58 T880,58 T960,58 T1040,58 T1120,58 T1200,58 T1280,58 T1360,58 T1440,58 T1520,58 T1600,58 T1680,58 T1760,58 T1840,58 T1920,58 T2000,58 T2080,58 T2160,58 T2240,58 T2320,58 T2400,58"/></g></svg></div><div class="tr-act__txt"><span class="nx-m">01</span><h3 class="nx-d">Wingfoil</h3><p>Con el viento de la costa: del primer vuelo a las primeras olas con ala.</p></div></article><article class="tr-act"><button type="button" class="tr-ph " data-full="/assets/img/trips/kite-xl.jpg" aria-label="Ver foto grande: Kitesurfista saltando sobre el mar"><img src="/assets/img/trips/kite-800.jpg" alt="Kitesurfista saltando sobre el mar" loading="lazy"/></button><div class="tr-band tr-act__olas" aria-hidden="true"><svg viewBox="0 0 1200 80" preserveAspectRatio="none"><g class="tr-band__g"><path d="M0,10 Q40.0,3 80.0,10 T160,10 T240,10 T320,10 T400,10 T480,10 T560,10 T640,10 T720,10 T800,10 T880,10 T960,10 T1040,10 T1120,10 T1200,10 T1280,10 T1360,10 T1440,10 T1520,10 T1600,10 T1680,10 T1760,10 T1840,10 T1920,10 T2000,10 T2080,10 T2160,10 T2240,10 T2320,10 T2400,10"/><path d="M0,22 Q40.0,15 80.0,22 T160,22 T240,22 T320,22 T400,22 T480,22 T560,22 T640,22 T720,22 T800,22 T880,22 T960,22 T1040,22 T1120,22 T1200,22 T1280,22 T1360,22 T1440,22 T1520,22 T1600,22 T1680,22 T1760,22 T1840,22 T1920,22 T2000,22 T2080,22 T2160,22 T2240,22 T2320,22 T2400,22"/><path d="M0,34 Q40.0,27 80.0,34 T160,34 T240,34 T320,34 T400,34 T480,34 T560,34 T640,34 T720,34 T800,34 T880,34 T960,34 T1040,34 T1120,34 T1200,34 T1280,34 T1360,34 T1440,34 T1520,34 T1600,34 T1680,34 T1760,34 T1840,34 T1920,34 T2000,34 T2080,34 T2160,34 T2240,34 T2320,34 T2400,34"/><path d="M0,46 Q40.0,39 80.0,46 T160,46 T240,46 T320,46 T400,46 T480,46 T560,46 T640,46 T720,46 T800,46 T880,46 T960,46 T1040,46 T1120,46 T1200,46 T1280,46 T1360,46 T1440,46 T1520,46 T1600,46 T1680,46 T1760,46 T1840,46 T1920,46 T2000,46 T2080,46 T2160,46 T2240,46 T2320,46 T2400,46"/><path d="M0,58 Q40.0,51 80.0,58 T160,58 T240,58 T320,58 T400,58 T480,58 T560,58 T640,58 T720,58 T800,58 T880,58 T960,58 T1040,58 T1120,58 T1200,58 T1280,58 T1360,58 T1440,58 T1520,58 T1600,58 T1680,58 T1760,58 T1840,58 T1920,58 T2000,58 T2080,58 T2160,58 T2240,58 T2320,58 T2400,58"/></g></svg></div><div class="tr-act__txt"><span class="nx-m">02</span><h3 class="nx-d">Kitesurf</h3><p>Sesiones y clases para cuando el viento sopla fuerte en la playa.</p></div></article><article class="tr-act"><button type="button" class="tr-ph " data-full="/assets/img/trips/surffoil-xl.jpg" aria-label="Ver foto grande: Rider de surf foil en una ola de Chapadmalal"><img src="/assets/img/trips/surffoil-800.jpg" alt="Rider de surf foil en una ola de Chapadmalal" loading="lazy"/></button><div class="tr-band tr-act__olas" aria-hidden="true"><svg viewBox="0 0 1200 80" preserveAspectRatio="none"><g class="tr-band__g"><path d="M0,10 Q40.0,3 80.0,10 T160,10 T240,10 T320,10 T400,10 T480,10 T560,10 T640,10 T720,10 T800,10 T880,10 T960,10 T1040,10 T1120,10 T1200,10 T1280,10 T1360,10 T1440,10 T1520,10 T1600,10 T1680,10 T1760,10 T1840,10 T1920,10 T2000,10 T2080,10 T2160,10 T2240,10 T2320,10 T2400,10"/><path d="M0,22 Q40.0,15 80.0,22 T160,22 T240,22 T320,22 T400,22 T480,22 T560,22 T640,22 T720,22 T800,22 T880,22 T960,22 T1040,22 T1120,22 T1200,22 T1280,22 T1360,22 T1440,22 T1520,22 T1600,22 T1680,22 T1760,22 T1840,22 T1920,22 T2000,22 T2080,22 T2160,22 T2240,22 T2320,22 T2400,22"/><path d="M0,34 Q40.0,27 80.0,34 T160,34 T240,34 T320,34 T400,34 T480,34 T560,34 T640,34 T720,34 T800,34 T880,34 T960,34 T1040,34 T1120,34 T1200,34 T1280,34 T1360,34 T1440,34 T1520,34 T1600,34 T1680,34 T1760,34 T1840,34 T1920,34 T2000,34 T2080,34 T2160,34 T2240,34 T2320,34 T2400,34"/><path d="M0,46 Q40.0,39 80.0,46 T160,46 T240,46 T320,46 T400,46 T480,46 T560,46 T640,46 T720,46 T800,46 T880,46 T960,46 T1040,46 T1120,46 T1200,46 T1280,46 T1360,46 T1440,46 T1520,46 T1600,46 T1680,46 T1760,46 T1840,46 T1920,46 T2000,46 T2080,46 T2160,46 T2240,46 T2320,46 T2400,46"/><path d="M0,58 Q40.0,51 80.0,58 T160,58 T240,58 T320,58 T400,58 T480,58 T560,58 T640,58 T720,58 T800,58 T880,58 T960,58 T1040,58 T1120,58 T1200,58 T1280,58 T1360,58 T1440,58 T1520,58 T1600,58 T1680,58 T1760,58 T1840,58 T1920,58 T2000,58 T2080,58 T2160,58 T2240,58 T2320,58 T2400,58"/></g></svg></div><div class="tr-act__txt"><span class="nx-m">03</span><h3 class="nx-d">Surf foil</h3><p>Volar sobre la ola con foil: menos esfuerzo, olas más largas.</p></div></article><article class="tr-act"><button type="button" class="tr-ph " data-full="/assets/img/trips/surf-xl.jpg" aria-label="Ver foto grande: Clase de surf en Chapadmalal"><img src="/assets/img/trips/surf-800.jpg" alt="Clase de surf en Chapadmalal" loading="lazy"/></button><div class="tr-band tr-act__olas" aria-hidden="true"><svg viewBox="0 0 1200 80" preserveAspectRatio="none"><g class="tr-band__g"><path d="M0,10 Q40.0,3 80.0,10 T160,10 T240,10 T320,10 T400,10 T480,10 T560,10 T640,10 T720,10 T800,10 T880,10 T960,10 T1040,10 T1120,10 T1200,10 T1280,10 T1360,10 T1440,10 T1520,10 T1600,10 T1680,10 T1760,10 T1840,10 T1920,10 T2000,10 T2080,10 T2160,10 T2240,10 T2320,10 T2400,10"/><path d="M0,22 Q40.0,15 80.0,22 T160,22 T240,22 T320,22 T400,22 T480,22 T560,22 T640,22 T720,22 T800,22 T880,22 T960,22 T1040,22 T1120,22 T1200,22 T1280,22 T1360,22 T1440,22 T1520,22 T1600,22 T1680,22 T1760,22 T1840,22 T1920,22 T2000,22 T2080,22 T2160,22 T2240,22 T2320,22 T2400,22"/><path d="M0,34 Q40.0,27 80.0,34 T160,34 T240,34 T320,34 T400,34 T480,34 T560,34 T640,34 T720,34 T800,34 T880,34 T960,34 T1040,34 T1120,34 T1200,34 T1280,34 T1360,34 T1440,34 T1520,34 T1600,34 T1680,34 T1760,34 T1840,34 T1920,34 T2000,34 T2080,34 T2160,34 T2240,34 T2320,34 T2400,34"/><path d="M0,46 Q40.0,39 80.0,46 T160,46 T240,46 T320,46 T400,46 T480,46 T560,46 T640,46 T720,46 T800,46 T880,46 T960,46 T1040,46 T1120,46 T1200,46 T1280,46 T1360,46 T1440,46 T1520,46 T1600,46 T1680,46 T1760,46 T1840,46 T1920,46 T2000,46 T2080,46 T2160,46 T2240,46 T2320,46 T2400,46"/><path d="M0,58 Q40.0,51 80.0,58 T160,58 T240,58 T320,58 T400,58 T480,58 T560,58 T640,58 T720,58 T800,58 T880,58 T960,58 T1040,58 T1120,58 T1200,58 T1280,58 T1360,58 T1440,58 T1520,58 T1600,58 T1680,58 T1760,58 T1840,58 T1920,58 T2000,58 T2080,58 T2160,58 T2240,58 T2320,58 T2400,58"/></g></svg></div><div class="tr-act__txt"><span class="nx-m">04</span><h3 class="nx-d">Surf</h3><p>Surf de siempre, con olas para cada nivel en los picos de Chapadmalal.</p></div></article></div>
     <div class="tr-gomon">
       <button type="button" class="tr-ph " data-full="/assets/img/trips/ola-xl.jpg" aria-label="Ver foto grande: Ola rompiendo en Chapadmalal"><img src="/assets/img/trips/ola-800.jpg" alt="Ola rompiendo en Chapadmalal" loading="lazy"/></button>
       <div><span class="nx-m">Nuestro diferencial en el agua</span><h3 class="nx-d">Gomón de apoyo en el mar.</h3><p>Un gomón te acompaña toda la sesión: asistencia si algo falla y remolque (tow-in) hasta la ola. Menos remada, más olas por sesión y un aprendizaje mucho más rápido.</p></div>
@@ -4144,14 +4211,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="tr-casa__txt">
         <span class="nx-m">La posada · La Olita</span>
         <h2 class="nx-d">Habitaciones pensadas para tu descanso.</h2>
-        <p class="tr-casa__lead">Después del agua, lo que importa es descansar de verdad. Los espacios de La Olita están pensados para eso: dormir bien, cocinar a tu ritmo y vivir unos días sin apuro, entre el mar y el campo.</p>
-        <div class="tr-cerca"><button type="button" class="tr-ph " data-full="/assets/img/trips/aerea-800.jpg" aria-label="Ver foto grande: Vista aérea de La Olita con el mar a pocas cuadras"><img src="/assets/img/trips/aerea-800.jpg" alt="Vista aérea de La Olita con el mar a pocas cuadras" loading="lazy"/></button><div><b class="nx-d">3 cuadras</b><span>de Playa Cruz del Sur. Salís caminando con la tabla.</span></div></div>
+        <p class="tr-casa__lead">Después del agua, lo que importa es descansar de verdad: dormir bien, cocinar a tu ritmo y vivir unos días sin apuro, entre el mar y el campo.</p>
         <ul class="tr-feats"><li class=""><span aria-hidden="true">🛏</span>Cabañas dobles, triples y cuádruples</li><li class=""><span aria-hidden="true">🚿</span>Baño privado en cada cabaña</li><li class=""><span aria-hidden="true">🍳</span>Cocinita equipada, privada</li><li class=""><span aria-hidden="true">📶</span>Wifi y ropa de cama incluidos</li><li class=""><span aria-hidden="true">✨</span>Limpieza según los días de estadía</li><li class=""><span aria-hidden="true">☕</span>Desayuno opcional: $20.000 por persona</li><li class="no"><span aria-hidden="true">🧴</span>Toallas no incluidas: traé las tuyas</li></ul>
         <p class="tr-casa__mas">Y para cerrar el día: masajes, yoga y fogón al atardecer.</p>
       </div>
-      <div class="tr-gal"><button type="button" class="tr-ph g-big" data-full="/assets/img/trips/frente-xl.jpg" aria-label="Ver foto grande: Frente de una de las habitaciones, con galería de madera"><img src="/assets/img/trips/frente-800.jpg" alt="Frente de una de las habitaciones, con galería de madera" loading="lazy"/></button><button type="button" class="tr-ph " data-full="/assets/img/trips/cuarto-xl.jpg" aria-label="Ver foto grande: Habitación doble con cama matrimonial"><img src="/assets/img/trips/cuarto-800.jpg" alt="Habitación doble con cama matrimonial" loading="lazy"/></button><button type="button" class="tr-ph " data-full="/assets/img/trips/cuchetas-xl.jpg" aria-label="Ver foto grande: Habitación con cuchetas"><img src="/assets/img/trips/cuchetas-800.jpg" alt="Habitación con cuchetas" loading="lazy"/></button><button type="button" class="tr-ph " data-full="/assets/img/trips/cocina-xl.jpg" aria-label="Ver foto grande: Cocina equipada"><img src="/assets/img/trips/cocina-800.jpg" alt="Cocina equipada" loading="lazy"/></button><button type="button" class="tr-ph g-tall" data-full="/assets/img/trips/bano-xl.jpg" aria-label="Ver foto grande: Baño privado"><img src="/assets/img/trips/bano-800.jpg" alt="Baño privado" loading="lazy"/></button><button type="button" class="tr-ph " data-full="/assets/img/trips/cocina2-xl.jpg" aria-label="Ver foto grande: Cocina con vista al jardín"><img src="/assets/img/trips/cocina2-800.jpg" alt="Cocina con vista al jardín" loading="lazy"/></button><button type="button" class="tr-ph " data-full="/assets/img/trips/hamaca-xl.jpg" aria-label="Ver foto grande: Hamaca paraguaya en el jardín"><img src="/assets/img/trips/hamaca-800.jpg" alt="Hamaca paraguaya en el jardín" loading="lazy"/></button><button type="button" class="tr-ph g-tall" data-full="/assets/img/trips/reposera-xl.jpg" aria-label="Ver foto grande: Galería con reposeras"><img src="/assets/img/trips/reposera-800.jpg" alt="Galería con reposeras" loading="lazy"/></button><button type="button" class="tr-ph " data-full="/assets/img/trips/quincho-xl.jpg" aria-label="Ver foto grande: Quincho con hamaca y mesa"><img src="/assets/img/trips/quincho-800.jpg" alt="Quincho con hamaca y mesa" loading="lazy"/></button><button type="button" class="tr-ph " data-full="/assets/img/trips/masajes-xl.jpg" aria-label="Ver foto grande: Masajes al aire libre"><img src="/assets/img/trips/masajes-800.jpg" alt="Masajes al aire libre" loading="lazy"/></button><button type="button" class="tr-ph " data-full="/assets/img/trips/yoga-xl.jpg" aria-label="Ver foto grande: Clase de yoga en la playa"><img src="/assets/img/trips/yoga-800.jpg" alt="Clase de yoga en la playa" loading="lazy"/></button><button type="button" class="tr-ph " data-full="/assets/img/trips/fogon-xl.jpg" aria-label="Ver foto grande: Fogón en la playa con el grupo"><img src="/assets/img/trips/fogon-800.jpg" alt="Fogón en la playa con el grupo" loading="lazy"/></button><button type="button" class="tr-ph g-wide" data-full="/assets/img/trips/atardecer-xl.jpg" aria-label="Ver foto grande: Atardecer sobre los acantilados de Chapadmalal"><img src="/assets/img/trips/atardecer-800.jpg" alt="Atardecer sobre los acantilados de Chapadmalal" loading="lazy"/></button></div>
+      <div class="tr-cerca">
+        <div class="tr-cerca__foto"><button type="button" class="tr-ph " data-full="/assets/img/trips/aerea-800.jpg" aria-label="Ver foto grande: Vista aérea de La Olita con el mar a 3 cuadras"><img src="/assets/img/trips/aerea-800.jpg" alt="Vista aérea de La Olita con el mar a 3 cuadras" loading="lazy"/></button><svg class="tr-cerca__ruta" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 95 C49 80 47 66 46 52 S42 30 40 14"/></svg><span class="tr-cerca__pin tr-cerca__pin--mar">🌊 Playa Cruz del Sur</span><span class="tr-cerca__pin tr-cerca__pin--casa">📍 La Olita</span></div>
+        <div class="tr-cerca__txt"><b class="nx-d"><span>3</span>cuadras</b><p>de Playa Cruz del Sur.</p><p class="tr-cerca__sub">Salís caminando con la tabla bajo el brazo.</p></div>
+      </div>
     </div>
+    <div class="tr-gal"><button type="button" class="tr-ph ga-f g-big" data-full="/assets/img/trips/frente-xl.jpg" aria-label="Ver foto grande: Frente de una de las cabañas, con galería de madera"><img src="/assets/img/trips/frente-800.jpg" alt="Frente de una de las cabañas, con galería de madera" loading="lazy"/></button><button type="button" class="tr-ph ga-c" data-full="/assets/img/trips/cuarto-xl.jpg" aria-label="Ver foto grande: Habitación doble con cama matrimonial"><img src="/assets/img/trips/cuarto-800.jpg" alt="Habitación doble con cama matrimonial" loading="lazy"/></button><button type="button" class="tr-ph ga-b g-tall" data-full="/assets/img/trips/bano-xl.jpg" aria-label="Ver foto grande: Baño privado"><img src="/assets/img/trips/bano-800.jpg" alt="Baño privado" loading="lazy"/></button><button type="button" class="tr-ph ga-u" data-full="/assets/img/trips/cuchetas-xl.jpg" aria-label="Ver foto grande: Habitación con cuchetas"><img src="/assets/img/trips/cuchetas-800.jpg" alt="Habitación con cuchetas" loading="lazy"/></button><button type="button" class="tr-ph ga-g g-big" data-full="/assets/img/trips/fogon-xl.jpg" aria-label="Ver foto grande: Fogón en la playa con el grupo"><img src="/assets/img/trips/fogon-800.jpg" alt="Fogón en la playa con el grupo" loading="lazy"/></button><button type="button" class="tr-ph ga-k g-tall" data-full="/assets/img/trips/cocina-xl.jpg" aria-label="Ver foto grande: Cocina equipada"><img src="/assets/img/trips/cocina-800.jpg" alt="Cocina equipada" loading="lazy"/></button><button type="button" class="tr-ph ga-h" data-full="/assets/img/trips/hamaca-xl.jpg" aria-label="Ver foto grande: Hamaca paraguaya en el jardín"><img src="/assets/img/trips/hamaca-800.jpg" alt="Hamaca paraguaya en el jardín" loading="lazy"/></button><button type="button" class="tr-ph ga-q" data-full="/assets/img/trips/quincho-xl.jpg" aria-label="Ver foto grande: Quincho con hamaca y mesa"><img src="/assets/img/trips/quincho-800.jpg" alt="Quincho con hamaca y mesa" loading="lazy"/></button><button type="button" class="tr-ph ga-a g-big" data-full="/assets/img/trips/atardecer-xl.jpg" aria-label="Ver foto grande: Atardecer sobre los acantilados de Chapadmalal"><img src="/assets/img/trips/atardecer-800.jpg" alt="Atardecer sobre los acantilados de Chapadmalal" loading="lazy"/></button><button type="button" class="tr-ph ga-r g-tall" data-full="/assets/img/trips/reposera-xl.jpg" aria-label="Ver foto grande: Galería con reposeras"><img src="/assets/img/trips/reposera-800.jpg" alt="Galería con reposeras" loading="lazy"/></button><button type="button" class="tr-ph ga-y" data-full="/assets/img/trips/yoga-xl.jpg" aria-label="Ver foto grande: Clase de yoga en la playa"><img src="/assets/img/trips/yoga-800.jpg" alt="Clase de yoga en la playa" loading="lazy"/></button><button type="button" class="tr-ph ga-m" data-full="/assets/img/trips/masajes-xl.jpg" aria-label="Ver foto grande: Masajes al aire libre"><img src="/assets/img/trips/masajes-800.jpg" alt="Masajes al aire libre" loading="lazy"/></button><button type="button" class="tr-ph ga-w" data-full="/assets/img/trips/cocina2-xl.jpg" aria-label="Ver foto grande: Cocina con vista al jardín"><img src="/assets/img/trips/cocina2-800.jpg" alt="Cocina con vista al jardín" loading="lazy"/></button></div>
   </div>
+  <div class="tr-band tr-band--bot" aria-hidden="true"><svg viewBox="0 0 1200 96" preserveAspectRatio="none"><g class="tr-band__g"><path d="M0,10 Q50.0,1 100.0,10 T200,10 T300,10 T400,10 T500,10 T600,10 T700,10 T800,10 T900,10 T1000,10 T1100,10 T1200,10 T1300,10 T1400,10 T1500,10 T1600,10 T1700,10 T1800,10 T1900,10 T2000,10 T2100,10 T2200,10 T2300,10 T2400,10"/><path d="M0,23 Q50.0,14 100.0,23 T200,23 T300,23 T400,23 T500,23 T600,23 T700,23 T800,23 T900,23 T1000,23 T1100,23 T1200,23 T1300,23 T1400,23 T1500,23 T1600,23 T1700,23 T1800,23 T1900,23 T2000,23 T2100,23 T2200,23 T2300,23 T2400,23"/><path d="M0,36 Q50.0,27 100.0,36 T200,36 T300,36 T400,36 T500,36 T600,36 T700,36 T800,36 T900,36 T1000,36 T1100,36 T1200,36 T1300,36 T1400,36 T1500,36 T1600,36 T1700,36 T1800,36 T1900,36 T2000,36 T2100,36 T2200,36 T2300,36 T2400,36"/><path d="M0,49 Q50.0,40 100.0,49 T200,49 T300,49 T400,49 T500,49 T600,49 T700,49 T800,49 T900,49 T1000,49 T1100,49 T1200,49 T1300,49 T1400,49 T1500,49 T1600,49 T1700,49 T1800,49 T1900,49 T2000,49 T2100,49 T2200,49 T2300,49 T2400,49"/><path d="M0,62 Q50.0,53 100.0,62 T200,62 T300,62 T400,62 T500,62 T600,62 T700,62 T800,62 T900,62 T1000,62 T1100,62 T1200,62 T1300,62 T1400,62 T1500,62 T1600,62 T1700,62 T1800,62 T1900,62 T2000,62 T2100,62 T2200,62 T2300,62 T2400,62"/></g></svg></div>
 </section>
 
 <section class="tr-dest tr-dest--resenas" data-pg="trips" id="trip-resenas">
@@ -4164,10 +4235,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <section class="tr-dest" data-pg="trips" id="trip-mapa">
   <div class="nx-wrap">
     <div class="tr-mapa">
-      <div class="tr-mapa__txt"><span class="nx-m">Cómo llegar</span><h2 class="nx-d">La Olita, Chapadmalal.</h2><p>Posada de mar a 3 cuadras de Playa Cruz del Sur, en la costa atlántica bonaerense.</p><a class="nx-btn nx-btn--line nx-btn--sm" href="https://www.google.com/maps/place/LA+OLITA+Posada+de+mar/@-38.1796322,-57.6615752,632m/data=!3m1!1e3!4m11!3m10!1s0x95851d005e55f629:0x7ef57c0cf53fd628!5m2!4m1!1i2!8m2!3d-38.1795958!4d-57.6615695!9m1!1b1!16s%2Fg%2F11vyw7xq2v" data-ga="trip_mapa" data-lugar="mapa" target="_blank" rel="noopener">Abrir en Google Maps ↗</a></div>
-      <iframe class="tr-mapa__frame" src="https://maps.google.com/maps?q=-38.1795958,-57.6615695%20(LA%20OLITA%20Posada%20de%20mar)&amp;z=15&amp;output=embed" title="Mapa de La Olita en Chapadmalal" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      <div class="tr-mapa__txt tr-mapa__card"><span class="nx-m">Cómo llegar</span><h2 class="nx-d">La Olita, Chapadmalal.</h2><p>Posada de mar a 3 cuadras de Playa Cruz del Sur, en la costa atlántica bonaerense.</p><a class="nx-btn nx-btn--line nx-btn--sm" href="https://www.google.com/maps/place/LA+OLITA+Posada+de+mar/@-38.1796322,-57.6615752,632m/data=!3m1!1e3!4m11!3m10!1s0x95851d005e55f629:0x7ef57c0cf53fd628!5m2!4m1!1i2!8m2!3d-38.1795958!4d-57.6615695!9m1!1b1!16s%2Fg%2F11vyw7xq2v" data-ga="trip_mapa" data-lugar="mapa" target="_blank" rel="noopener">Abrir en Google Maps ↗</a></div>
+      <iframe class="tr-mapa__frame" src="https://maps.google.com/maps?q=-38.1795958,-57.6615695%20(LA%20OLITA%20Posada%20de%20mar)&amp;t=k&amp;z=16&amp;output=embed" title="Mapa de La Olita en Chapadmalal" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
     </div>
-    <div class="tr-final"><p class="nx-d">¿Precios, fechas y disponibilidad? Escribile directo a La Olita.</p><div class="tr-cta"><a class="nx-btn tr-wa" href="https://wa.me/5491138101625?text=Hola%20La%20Olita%2C%20vengo%20de%20la%20web%20Escuela%20de%20Wingfoil.%20Estoy%20interesado%20en%20el%20trip%20a%20Chapadmalal%20y%20me%20gustar%C3%ADa%20saber%20m%C3%A1s%20sobre%20precios%2C%20fechas%20y%20actividades.%20%C2%BFMe%20podr%C3%ADan%20pasar%20un%20resumen%3F" target="_blank" rel="noopener" data-ga="trip_whatsapp" data-lugar="final"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg>WhatsApp</a><a class="nx-btn nx-btn--line" href="mailto:info@laolita.com?subject=Consulta%20Trip%20Chapadmalal%20-%20Escuela%20de%20Wingfoil&amp;body=Hola%20La%20Olita%2C%20vengo%20de%20la%20web%20Escuela%20de%20Wingfoil.%20Estoy%20interesado%20en%20el%20trip%20a%20Chapadmalal%20y%20me%20gustar%C3%ADa%20saber%20m%C3%A1s%20sobre%20precios%2C%20fechas%20y%20actividades.%20%C2%BFMe%20podr%C3%ADan%20pasar%20un%20resumen%3F" data-ga="trip_mail" data-lugar="final">info@laolita.com</a></div></div>
+    <div class="tr-final"><p class="nx-d">¿Precios, fechas y disponibilidad? Escribile directo a La Olita.</p><div class="tr-cta"><a class="nx-btn tr-wa" href="https://wa.me/5491138101625?text=Hola%20La%20Olita%2C%20vengo%20de%20la%20web%20Escuela%20de%20Wingfoil.%20Estoy%20interesado%20en%20el%20trip%20a%20Chapadmalal%20y%20me%20gustar%C3%ADa%20saber%20m%C3%A1s%20sobre%20precios%2C%20fechas%20y%20actividades.%20%C2%BFMe%20podr%C3%ADan%20pasar%20un%20resumen%3F" target="_blank" rel="noopener" data-ga="trip_whatsapp" data-lugar="final"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg>WhatsApp</a><div class="tr-mail tr-mail--up"><button type="button" class="nx-btn nx-btn--line tr-mail__btn" data-lugar="final" aria-expanded="false" aria-haspopup="true">info@laolita.com</button><div class="tr-mail__menu" hidden><span class="nx-m">Escribile a info@laolita.com</span><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=info@laolita.com&amp;su=Consulta%20Trip%20Chapadmalal%20-%20Escuela%20de%20Wingfoil&amp;body=Hola%20La%20Olita%2C%20vengo%20de%20la%20web%20Escuela%20de%20Wingfoil.%20Estoy%20interesado%20en%20el%20trip%20a%20Chapadmalal%20y%20me%20gustar%C3%ADa%20saber%20m%C3%A1s%20sobre%20precios%2C%20fechas%20y%20actividades.%20%C2%BFMe%20podr%C3%ADan%20pasar%20un%20resumen%3F" target="_blank" rel="noopener" data-via="gmail"><i aria-hidden="true">G</i>Abrir en Gmail</a><a href="https://outlook.live.com/mail/0/deeplink/compose?to=info@laolita.com&amp;subject=Consulta%20Trip%20Chapadmalal%20-%20Escuela%20de%20Wingfoil&amp;body=Hola%20La%20Olita%2C%20vengo%20de%20la%20web%20Escuela%20de%20Wingfoil.%20Estoy%20interesado%20en%20el%20trip%20a%20Chapadmalal%20y%20me%20gustar%C3%ADa%20saber%20m%C3%A1s%20sobre%20precios%2C%20fechas%20y%20actividades.%20%C2%BFMe%20podr%C3%ADan%20pasar%20un%20resumen%3F" target="_blank" rel="noopener" data-via="outlook"><i aria-hidden="true">O</i>Abrir en Outlook / Hotmail</a><a href="mailto:info@laolita.com?subject=Consulta%20Trip%20Chapadmalal%20-%20Escuela%20de%20Wingfoil&amp;body=Hola%20La%20Olita%2C%20vengo%20de%20la%20web%20Escuela%20de%20Wingfoil.%20Estoy%20interesado%20en%20el%20trip%20a%20Chapadmalal%20y%20me%20gustar%C3%ADa%20saber%20m%C3%A1s%20sobre%20precios%2C%20fechas%20y%20actividades.%20%C2%BFMe%20podr%C3%ADan%20pasar%20un%20resumen%3F" data-via="app"><i aria-hidden="true">✉</i>Usar mi app de mail</a><button type="button" data-via="copiar"><i aria-hidden="true">⧉</i><span>Copiar el mail</span></button></div></div></div></div>
   </div>
 </section>
 <a class="tr-flota" data-pg="trips" href="https://wa.me/5491138101625?text=Hola%20La%20Olita%2C%20vengo%20de%20la%20web%20Escuela%20de%20Wingfoil.%20Estoy%20interesado%20en%20el%20trip%20a%20Chapadmalal%20y%20me%20gustar%C3%ADa%20saber%20m%C3%A1s%20sobre%20precios%2C%20fechas%20y%20actividades.%20%C2%BFMe%20podr%C3%ADan%20pasar%20un%20resumen%3F" target="_blank" rel="noopener" data-ga="trip_whatsapp" data-lugar="flotante" aria-label="Consultar el trip por WhatsApp"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg><span>Consultar</span></a>
@@ -4188,7 +4259,69 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   lb.addEventListener('touchend',function(e){ if(x0===null) return; var d=e.changedTouches[0].clientX-x0; if(Math.abs(d)>40) ver(i+(d<0?1:-1)); x0=null; });
 })();
 </script>
+<script>
+/* Trips: elegir cómo mandar el mail (en compus sin app de mail, el mailto no hace nada) */
+(function(){
+  function ga(ev,p){ try{ if(typeof gtag==='function') gtag('event',ev,Object.assign({destino:'chapadmalal',transport_type:'beacon'},p)); }catch(e){} }
+  var y0=0;
+  function cerrarTodo(salvo){ document.querySelectorAll('.tr-mail__menu').forEach(function(m){ if(m!==salvo){ m.hidden=true; var b=m.parentNode.querySelector('.tr-mail__btn'); if(b) b.setAttribute('aria-expanded','false'); } }); }
+  document.addEventListener('click',function(e){
+    var t=e.target.closest?e.target:null; if(!t) return;
+    var btn=t.closest('.tr-mail__btn');
+    if(btn){ var m=btn.parentNode.querySelector('.tr-mail__menu'); var abrir=m.hidden; cerrarTodo(m); m.hidden=!abrir; btn.setAttribute('aria-expanded',String(abrir));
+      if(abrir){ y0=scrollY; var r=btn.getBoundingClientRect(), h=m.offsetHeight, w=m.offsetWidth; m.style.left=Math.max(12,Math.min(r.left,innerWidth-w-12))+'px'; m.style.top=(r.bottom+h+8>innerHeight&&r.top-h-8>0?r.top-h-8:r.bottom+8)+'px'; }
+      if(abrir){ ga('trip_mail',{lugar:btn.getAttribute('data-lugar')}); var p=m.querySelector('a'); if(p) p.focus({preventScroll:true}); } return; }
+    var op=t.closest('.tr-mail__menu [data-via]');
+    if(op){ var w=op.closest('.tr-mail'), via=op.getAttribute('data-via'); ga('trip_mail_via',{via:via,lugar:w.querySelector('.tr-mail__btn').getAttribute('data-lugar')});
+      if(via==='copiar'){ var s=op.querySelector('span'); var ok=function(){ s.textContent='¡Copiado! info@laolita.com'; setTimeout(function(){ s.textContent='Copiar el mail'; },2200); };
+        if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText('info@laolita.com').then(ok,function(){ s.textContent='info@laolita.com'; }); } else { s.textContent='info@laolita.com'; } return; }
+      setTimeout(function(){ cerrarTodo(); },150); return; }
+    if(!t.closest('.tr-mail')) cerrarTodo();
+  });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') cerrarTodo(); });
+  addEventListener('scroll',function(){ if(Math.abs(scrollY-y0)>60) cerrarTodo(); },{passive:true}); addEventListener('resize',function(){ cerrarTodo(); });
+})();
 
+/* Trips: estela de ola que sigue al mouse, como la ola del logo de La Olita */
+(function(){
+  var mq=window.matchMedia; if(!mq||!mq('(hover:hover) and (pointer:fine)').matches||mq('(prefers-reduced-motion:reduce)').matches) return;
+  var cv=document.createElement('canvas'); cv.className='tr-estela'; cv.setAttribute('aria-hidden','true'); document.body.appendChild(cv);
+  var cx=cv.getContext('2d'), pts=[], spr=[], dpr=1, corriendo=false, VIDA=650;
+  function tam(){ dpr=Math.min(window.devicePixelRatio||1,2); cv.width=innerWidth*dpr; cv.height=innerHeight*dpr; cv.style.width=innerWidth+'px'; cv.style.height=innerHeight+'px'; }
+  tam(); addEventListener('resize',tam);
+  function enTrips(){ return document.documentElement.getAttribute('data-page')==='trips'; }
+  addEventListener('mousemove',function(e){ if(!enTrips()) return; var n=performance.now(); pts.push({x:e.clientX,y:e.clientY,t:n});
+    var u=pts[pts.length-2]; if(u){ var v=Math.hypot(e.clientX-u.x,e.clientY-u.y); if(v>14&&Math.random()<.35) spr.push({x:e.clientX+(Math.random()-.5)*26,y:e.clientY+(Math.random()-.5)*26,t:n,r:3+Math.random()*4}); }
+    if(!corriendo){ corriendo=true; requestAnimationFrame(cuadro); } },{passive:true});
+  function color(a){ return document.documentElement.getAttribute('data-theme')==='dark'?'rgba(150,200,255,'+a+')':'rgba(28,76,140,'+a+')'; }
+  function estrella(x,y,r,a){ cx.fillStyle=color(a); cx.beginPath(); cx.moveTo(x,y-r); cx.quadraticCurveTo(x,y,x+r,y); cx.quadraticCurveTo(x,y,x,y+r); cx.quadraticCurveTo(x,y,x-r,y); cx.quadraticCurveTo(x,y,x,y-r); cx.fill(); }
+  function cuadro(n){
+    n=performance.now(); while(pts.length&&n-pts[0].t>VIDA) pts.shift(); while(spr.length&&n-spr[0].t>900) spr.shift();
+    cx.setTransform(dpr,0,0,dpr,0,0); cx.clearRect(0,0,innerWidth,innerHeight);
+    if(!enTrips()){ pts=[]; spr=[]; }
+    if(pts.length>2){
+      cx.lineCap='round'; cx.lineJoin='round';
+      for(var k=0;k<3;k++){ // tres líneas paralelas, como las del rulo de la ola
+        var off=(k-1)*7;
+        for(var i=1;i<pts.length;i++){
+          var p=pts[i-1], q=pts[i], dx=q.x-p.x, dy=q.y-p.y, L=Math.hypot(dx,dy)||1, nx=-dy/L, ny=dx/L;
+          var vida=1-(n-q.t)/VIDA, fase=Math.sin(i*.55-n*.012+k)*5*vida;
+          var o1=off*vida+fase, o0=off*(1-(n-p.t)/VIDA)+Math.sin((i-1)*.55-n*.012+k)*5*(1-(n-p.t)/VIDA);
+          cx.strokeStyle=color(.75*vida*(k===1?1:.6)); cx.lineWidth=(k===1?4.2:2.2)*vida+.4;
+          cx.beginPath(); cx.moveTo(p.x+nx*o0,p.y+ny*o0); cx.lineTo(q.x+nx*o1,q.y+ny*o1); cx.stroke();
+        }
+      }
+      // rulo de la ola en la punta, mirando hacia donde va el mouse
+      var a=pts[pts.length-1], b=pts[Math.max(0,pts.length-5)], ang=Math.atan2(a.y-b.y,a.x-b.x), vel=Math.hypot(a.x-b.x,a.y-b.y);
+      if(vel>6){ var R=Math.min(16,6+vel*.25); cx.save(); cx.translate(a.x,a.y); cx.rotate(ang); cx.strokeStyle=color(.85); cx.lineWidth=3; cx.beginPath();
+        for(var s=0;s<=1;s+=.04){ var th=-Math.PI/2+s*Math.PI*1.7, rr=R*(1-s*.65); var x=Math.cos(th)*rr, y=R+Math.sin(th)*rr-R; s===0?cx.moveTo(x,y):cx.lineTo(x,y); }
+        cx.stroke(); cx.restore(); }
+    }
+    for(var j=0;j<spr.length;j++){ var sp=spr[j], f=1-(n-sp.t)/900; estrella(sp.x,sp.y-(1-f)*10,sp.r*f,.8*f); }
+    if(pts.length||spr.length) requestAnimationFrame(cuadro); else { corriendo=false; cx.clearRect(0,0,innerWidth,innerHeight); }
+  }
+})();
+</script>
 <section class="tribu" aria-labelledby="tribuT">
   <div class="nx-wrap tribu__head">
     <div>
