@@ -1616,7 +1616,7 @@ html.tr-tabla-on input,html.tr-tabla-on textarea,html.tr-tabla-on select{cursor:
   .tr-intro .nx-intro__t{font-size:52px;text-shadow:0 4px 24px rgba(0,0,0,.35)}
   .tr-intro .nx-stack{gap:14px}
 }
-/* Vista "power" (?vista=power): portada tipo historia de Instagram */
+/* Portada del celu: tipo historia de Instagram */
 @media(max-width:640px){
   html.tr-power[data-page="trips"] .tr-intro{min-height:100svh}
   html.tr-power .tr-story{display:block;position:absolute;inset:0;z-index:-2}
@@ -4356,10 +4356,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   addEventListener('scroll',function(){ if(Math.abs(scrollY-y0)>60) cerrarTodo(); },{passive:true}); addEventListener('resize',function(){ cerrarTodo(); });
 })();
 
-/* Vista "power" en el celu: portada tipo historia (fotos que pasan solas, tocá para avanzar) */
+/* Portada del celu: portada tipo historia (fotos que pasan solas, tocá para avanzar) */
 (function(){
   var raiz=document.documentElement;
-  var power=/[?&]vista=power\b/.test(location.search); if(!power) return;
   raiz.classList.add('tr-power');
   var cu=document.querySelector('.tr-cuenta b');
   if(cu){ var hoy=new Date(), ver=new Date(hoy.getFullYear(),11,21); if(hoy.getMonth()<2||(hoy.getMonth()===2&&hoy.getDate()<20)) ver=null;
