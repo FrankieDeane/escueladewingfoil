@@ -1598,7 +1598,11 @@ html[data-page="trips"][data-theme="dark"]{--tr-azul:#6F9BFF;--tr-sol:#FF9A4D;--
 .tr-mail__menu a,.tr-mail__menu button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 10px;border:0;border-radius:12px;background:none;color:inherit;font:inherit;font-weight:700;font-size:15px;text-align:left;cursor:pointer}
 .tr-mail__menu a:hover,.tr-mail__menu button:hover,.tr-mail__menu a:focus-visible,.tr-mail__menu button:focus-visible{background:var(--surface-2);outline:none}
 .tr-mail__menu i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:var(--tr-azul);color:#fff;font-style:normal;font-size:14px;font-weight:800}
-.tr-estela{position:fixed;inset:0;z-index:900;pointer-events:none}
+.tr-estela{position:fixed;inset:0;z-index:1050;pointer-events:none}
+.tr-tabla{position:fixed;left:0;top:0;z-index:1100;pointer-events:none;opacity:0;transition:opacity .15s;filter:drop-shadow(0 3px 4px rgba(11,26,34,.35));will-change:transform}
+.tr-tabla svg{display:block}
+html.tr-tabla-on,html.tr-tabla-on *{cursor:none!important}
+html.tr-tabla-on input,html.tr-tabla-on textarea,html.tr-tabla-on select{cursor:text!important}
 @media(prefers-reduced-motion:reduce){.tr-band__g,.tr-sol__rayos,.tr-cerca__ruta path{animation:none}.tr-act,.tr-act__olas{transition:none}}
 .tr-flota{display:none}
 html[data-page="trips"] .tr-flota{position:fixed;right:16px;bottom:16px;z-index:60;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 18px;border-radius:999px;background:#25D366;color:#0B1A22;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.25)}
@@ -4282,43 +4286,78 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   addEventListener('scroll',function(){ if(Math.abs(scrollY-y0)>60) cerrarTodo(); },{passive:true}); addEventListener('resize',function(){ cerrarTodo(); });
 })();
 
-/* Trips: estela de ola que sigue al mouse, como la ola del logo de La Olita */
+/* Trips: el cursor es una tabla de surf que deja una estela de ola (como el logo de La Olita).
+   En el celu, la ola sigue al dedo y cada toque abre un anillo de agua. */
 (function(){
-  var mq=window.matchMedia; if(!mq||!mq('(hover:hover) and (pointer:fine)').matches||mq('(prefers-reduced-motion:reduce)').matches) return;
+  var mq=window.matchMedia; if(!mq||mq('(prefers-reduced-motion:reduce)').matches) return;
+  var mouse=mq('(hover:hover) and (pointer:fine)').matches, raiz=document.documentElement;
   var cv=document.createElement('canvas'); cv.className='tr-estela'; cv.setAttribute('aria-hidden','true'); document.body.appendChild(cv);
-  var cx=cv.getContext('2d'), pts=[], spr=[], dpr=1, corriendo=false, VIDA=650;
+  var cx=cv.getContext('2d'), pts=[], spr=[], aros=[], dpr=1, corriendo=false, VIDA=650;
   function tam(){ dpr=Math.min(window.devicePixelRatio||1,2); cv.width=innerWidth*dpr; cv.height=innerHeight*dpr; cv.style.width=innerWidth+'px'; cv.style.height=innerHeight+'px'; }
   tam(); addEventListener('resize',tam);
-  function enTrips(){ return document.documentElement.getAttribute('data-page')==='trips'; }
-  addEventListener('mousemove',function(e){ if(!enTrips()) return; var n=performance.now(); pts.push({x:e.clientX,y:e.clientY,t:n});
-    var u=pts[pts.length-2]; if(u){ var v=Math.hypot(e.clientX-u.x,e.clientY-u.y); if(v>14&&Math.random()<.35) spr.push({x:e.clientX+(Math.random()-.5)*26,y:e.clientY+(Math.random()-.5)*26,t:n,r:3+Math.random()*4}); }
-    if(!corriendo){ corriendo=true; requestAnimationFrame(cuadro); } },{passive:true});
-  function color(a){ return document.documentElement.getAttribute('data-theme')==='dark'?'rgba(150,200,255,'+a+')':'rgba(28,76,140,'+a+')'; }
+  function enTrips(){ return raiz.getAttribute('data-page')==='trips'; }
+  function arrancar(){ if(!corriendo){ corriendo=true; requestAnimationFrame(cuadro); } }
+  function punto(x,y,n,chispas){ pts.push({x:x,y:y,t:n}); var u=pts[pts.length-2];
+    if(u&&chispas&&Math.hypot(x-u.x,y-u.y)>14&&Math.random()<.35) spr.push({x:x+(Math.random()-.5)*26,y:y+(Math.random()-.5)*26,t:n,r:3+Math.random()*4}); }
+
+  // ---- compu: tabla de surf como cursor ----
+  var tabla=null, ang=-35, ax=0, ay=0;
+  if(mouse){
+    tabla=document.createElement('div'); tabla.className='tr-tabla'; tabla.setAttribute('aria-hidden','true');
+    tabla.innerHTML='<svg viewBox="0 0 64 22" width="64" height="22"><path d="M2 11C9 3.5 34 1.5 62 11 34 20.5 9 18.5 2 11Z" fill="#F7F4EC" stroke="#0B1A22" stroke-width="1.6"/><path d="M40 4.6c2.6.5 4.9 1.1 7.2 1.9v9c-2.3.8-4.6 1.4-7.2 1.9Z" fill="#F08A3C"/><path d="M45 4.9c.9.2 1.6.4 2.2.6v11c-.6.2-1.3.4-2.2.6Z" fill="#2350B8"/><path d="M6 11h52" stroke="#0B1A22" stroke-width=".9" stroke-linecap="round" opacity=".55"/><path d="M5 11 1.5 14.5" stroke="#2350B8" stroke-width="2.4" stroke-linecap="round"/></svg>';
+    document.body.appendChild(tabla);
+    var visible=false;
+    function mostrar(v){ visible=v; tabla.style.opacity=v?'1':'0'; }
+    function pintar(){ tabla.style.transform='translate('+ax+'px,'+ay+'px) translate(-50%,-50%) rotate('+ang+'deg)'+(tabla.classList.contains('sobre')?' scale(1.25)':''); }
+    addEventListener('mousemove',function(e){
+      var on=enTrips(); raiz.classList.toggle('tr-tabla-on',on); if(!on){ mostrar(false); return; }
+      var n=performance.now(), u=pts[pts.length-1];
+      if(u){ var dx=e.clientX-u.x, dy=e.clientY-u.y; if(dx*dx+dy*dy>9){ var obj=Math.atan2(dy,dx)*180/Math.PI, d=((obj-ang+540)%360)-180; ang+=d*.25; } }
+      ax=e.clientX; ay=e.clientY;
+      var t=e.target, sobre=!!(t&&t.closest&&t.closest('a,button,[role=button],.tr-ph,summary,label'));
+      tabla.classList.toggle('sobre',sobre);
+      var campo=!!(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]'));
+      mostrar(!campo); pintar();
+      punto(e.clientX,e.clientY,n,true); arrancar();
+    },{passive:true});
+    document.addEventListener('mouseout',function(e){ if(!e.relatedTarget) mostrar(false); });
+    document.addEventListener('mouseover',function(e){ if(e.target&&e.target.tagName==='IFRAME') mostrar(false); });
+  }
+
+  // ---- celu: la ola sigue al dedo, el toque abre un anillo de agua ----
+  addEventListener('touchstart',function(e){ if(!enTrips()) return; var t=e.touches[0]; aros.push({x:t.clientX,y:t.clientY,t:performance.now()}); pts=[]; punto(t.clientX,t.clientY,performance.now(),false); arrancar(); },{passive:true});
+  addEventListener('touchmove',function(e){ if(!enTrips()) return; var t=e.touches[0]; punto(t.clientX,t.clientY,performance.now(),true); arrancar(); },{passive:true});
+
+  function color(a){ return raiz.getAttribute('data-theme')==='dark'?'rgba(150,200,255,'+a+')':'rgba(28,76,140,'+a+')'; }
   function estrella(x,y,r,a){ cx.fillStyle=color(a); cx.beginPath(); cx.moveTo(x,y-r); cx.quadraticCurveTo(x,y,x+r,y); cx.quadraticCurveTo(x,y,x,y+r); cx.quadraticCurveTo(x,y,x-r,y); cx.quadraticCurveTo(x,y,x,y-r); cx.fill(); }
-  function cuadro(n){
-    n=performance.now(); while(pts.length&&n-pts[0].t>VIDA) pts.shift(); while(spr.length&&n-spr[0].t>900) spr.shift();
+  function cuadro(){
+    var n=performance.now(); while(pts.length&&n-pts[0].t>VIDA) pts.shift(); while(spr.length&&n-spr[0].t>900) spr.shift(); while(aros.length&&n-aros[0].t>800) aros.shift();
     cx.setTransform(dpr,0,0,dpr,0,0); cx.clearRect(0,0,innerWidth,innerHeight);
-    if(!enTrips()){ pts=[]; spr=[]; }
+    if(!enTrips()){ pts=[]; spr=[]; aros=[]; }
     if(pts.length>2){
       cx.lineCap='round'; cx.lineJoin='round';
       for(var k=0;k<3;k++){ // tres líneas paralelas, como las del rulo de la ola
         var off=(k-1)*7;
         for(var i=1;i<pts.length;i++){
           var p=pts[i-1], q=pts[i], dx=q.x-p.x, dy=q.y-p.y, L=Math.hypot(dx,dy)||1, nx=-dy/L, ny=dx/L;
-          var vida=1-(n-q.t)/VIDA, fase=Math.sin(i*.55-n*.012+k)*5*vida;
-          var o1=off*vida+fase, o0=off*(1-(n-p.t)/VIDA)+Math.sin((i-1)*.55-n*.012+k)*5*(1-(n-p.t)/VIDA);
-          cx.strokeStyle=color(.75*vida*(k===1?1:.6)); cx.lineWidth=(k===1?4.2:2.2)*vida+.4;
-          cx.beginPath(); cx.moveTo(p.x+nx*o0,p.y+ny*o0); cx.lineTo(q.x+nx*o1,q.y+ny*o1); cx.stroke();
+          var v1=1-(n-q.t)/VIDA, v0=1-(n-p.t)/VIDA;
+          var o1=off*v1+Math.sin(i*.55-n*.012+k)*5*v1, o0=off*v0+Math.sin((i-1)*.55-n*.012+k)*5*v0;
+          var w=(k===1?4.2:2.2)*v1+.4;
+          cx.beginPath(); cx.moveTo(p.x+nx*o0,p.y+ny*o0); cx.lineTo(q.x+nx*o1,q.y+ny*o1);
+          cx.strokeStyle='rgba(255,255,255,'+(.5*v1)+')'; cx.lineWidth=w+3; cx.stroke(); // borde claro: se ve sobre fotos oscuras
+          cx.strokeStyle=color(.8*v1*(k===1?1:.65)); cx.lineWidth=w; cx.stroke();
         }
       }
-      // rulo de la ola en la punta, mirando hacia donde va el mouse
-      var a=pts[pts.length-1], b=pts[Math.max(0,pts.length-5)], ang=Math.atan2(a.y-b.y,a.x-b.x), vel=Math.hypot(a.x-b.x,a.y-b.y);
-      if(vel>6){ var R=Math.min(16,6+vel*.25); cx.save(); cx.translate(a.x,a.y); cx.rotate(ang); cx.strokeStyle=color(.85); cx.lineWidth=3; cx.beginPath();
-        for(var s=0;s<=1;s+=.04){ var th=-Math.PI/2+s*Math.PI*1.7, rr=R*(1-s*.65); var x=Math.cos(th)*rr, y=R+Math.sin(th)*rr-R; s===0?cx.moveTo(x,y):cx.lineTo(x,y); }
-        cx.stroke(); cx.restore(); }
+      if(!tabla){ // en el celu, rulo de la ola en la punta
+        var a=pts[pts.length-1], b=pts[Math.max(0,pts.length-5)], an=Math.atan2(a.y-b.y,a.x-b.x), vel=Math.hypot(a.x-b.x,a.y-b.y);
+        if(vel>6&&n-a.t<120){ var R=Math.min(16,6+vel*.25); cx.save(); cx.translate(a.x,a.y); cx.rotate(an); cx.strokeStyle=color(.85); cx.lineWidth=3; cx.beginPath();
+          for(var s=0;s<=1;s+=.04){ var th=-Math.PI/2+s*Math.PI*1.7, rr=R*(1-s*.65), x=Math.cos(th)*rr, y=Math.sin(th)*rr; s===0?cx.moveTo(x,y):cx.lineTo(x,y); }
+          cx.stroke(); cx.restore(); }
+      }
     }
     for(var j=0;j<spr.length;j++){ var sp=spr[j], f=1-(n-sp.t)/900; estrella(sp.x,sp.y-(1-f)*10,sp.r*f,.8*f); }
-    if(pts.length||spr.length) requestAnimationFrame(cuadro); else { corriendo=false; cx.clearRect(0,0,innerWidth,innerHeight); }
+    for(var m=0;m<aros.length;m++){ var ar=aros[m], g=(n-ar.t)/800; for(var z=0;z<2;z++){ var gz=g-z*.18; if(gz<=0) continue; cx.strokeStyle=color(.7*(1-gz)); cx.lineWidth=3*(1-gz)+.5; cx.beginPath(); cx.arc(ar.x,ar.y,8+gz*46,0,Math.PI*2); cx.stroke(); } }
+    if(pts.length||spr.length||aros.length) requestAnimationFrame(cuadro); else { corriendo=false; cx.clearRect(0,0,innerWidth,innerHeight); }
   }
 })();
 </script>
