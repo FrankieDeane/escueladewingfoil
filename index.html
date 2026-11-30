@@ -94,7 +94,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   // Cada sección del sitio vive en una de 6 páginas (/aprender, /spots…). Se
   // decide antes de pintar para que no se vea la home un instante.
   (function(){
-    var P={'':'inicio',aprender:'aprender',spots:'spots',instructores:'instructores',equipos:'equipos','venta-de-wingfoil':'equipos',herramientas:'equipos',articulos:'articulos'};
+    var P={'':'inicio',aprender:'aprender',spots:'spots',instructores:'instructores',equipos:'equipos','venta-de-wingfoil':'equipos',herramientas:'equipos',articulos:'articulos',trips:'trips'};
     var r=location.pathname.replace(/^\/+|\/+$/g,'').replace(/(^|\/)index\.html$/,'');
     document.documentElement.setAttribute('data-page',P[r]||'inicio');
     try{if(localStorage.getItem('wf-tema')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}
@@ -1475,6 +1475,63 @@ html[data-page="articulos"] [data-pg]:not([data-pg~="articulos"]){display:none!i
 /* ── Las secciones existentes, con el lenguaje nuevo ── */
 .section{padding-block:clamp(56px,7vw,96px)}
 .section,.quickstart{background:transparent}
+/* ── TRIPS (Escuela de Wingfoil × La Olita) ── */
+html[data-page="trips"] [data-pg]:not([data-pg~="trips"]){display:none!important}
+.tr-logos{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tr-logo{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:999px;background:rgba(247,244,236,.94);color:#0F5C6B;font-family:'Bricolage Grotesque',sans-serif;font-size:15px}
+.tr-logo img{width:34px;height:34px;display:block}
+.tr-logo--olita{color:#1d4f6e}
+.tr-x{font-size:22px;color:#F7F4EC;opacity:.8}
+.tr-cta{display:flex;flex-wrap:wrap;gap:10px}
+.tr-wa{background:#25D366;border-color:#25D366;color:#0B1A22}
+.tr-wa:hover{background:#F7F4EC;border-color:#F7F4EC;color:#0B1A22}
+.tr-dest{padding:clamp(40px,5vw,72px) 0;background:var(--bg)}
+.tr-head{display:grid;gap:6px;margin-bottom:22px}
+.tr-head h2{margin:0;font-size:clamp(40px,6vw,76px);line-height:.95;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.tr-head p{margin:0;color:var(--text-muted);font-size:17px}
+.tr-head .nx-m,.tr-casa .nx-m,.tr-gomon .nx-m,.tr-brasil .nx-m{color:var(--signal)}
+.tr-badge{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;font:500 12px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;background:#FFC531;color:#0B1A22}
+.tr-badge--on{background:#22C3A6}
+.tr-acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tr-act{border-radius:20px;overflow:hidden;background:var(--surface);border:1px solid var(--border)}
+.tr-act img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.tr-act div{padding:12px 14px 14px}
+.tr-act h3{margin:0 0 4px;font-size:22px}
+.tr-act p{margin:0;font-size:14px;line-height:1.4;color:var(--text-muted)}
+.tr-gomon{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);margin-top:14px;border-radius:24px;overflow:hidden;background:#0B1A22;color:#F7F4EC}
+.tr-gomon img{width:100%;height:100%;min-height:220px;object-fit:cover;display:block}
+.tr-gomon>div{padding:clamp(22px,3vw,40px);display:grid;gap:8px;align-content:center}
+.tr-gomon h3{margin:0;font-size:clamp(30px,3.6vw,48px);line-height:1}
+.tr-gomon p{margin:0;font-size:17px;line-height:1.5;color:rgba(247,244,236,.86)}
+.tr-casa{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(16px,3vw,32px);margin-top:clamp(28px,4vw,48px);align-items:start}
+.tr-casa__txt{display:grid;gap:8px}
+.tr-casa h3{margin:0;font-size:clamp(30px,3.6vw,48px);line-height:1}
+.tr-casa p{margin:0;font-size:16px;line-height:1.5;color:var(--text-muted)}
+.tr-tags{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.tr-tags li{padding:6px 12px;border-radius:999px;background:var(--surface-2);font-size:13px;font-weight:700}
+.tr-gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:120px;gap:8px}
+.tr-gal img{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block}
+.tr-gal img:nth-child(1){grid-column:span 2;grid-row:span 2}
+.tr-gal img:nth-child(6){grid-column:span 2}
+.tr-final{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:clamp(24px,3vw,40px);padding:clamp(18px,2.4vw,28px);border-radius:24px;background:var(--surface-2)}
+.tr-final p{margin:0;font-size:clamp(22px,2.4vw,30px);line-height:1.1;max-width:560px}
+.tr-dest--pronto{padding-top:0}
+.tr-brasil{position:relative;overflow:hidden;border-radius:24px;padding:clamp(28px,4vw,48px);min-height:220px;display:grid;gap:8px;align-content:end;color:#F7F4EC;background:radial-gradient(80% 120% at 90% 10%,#FFC531 0%,transparent 45%),linear-gradient(135deg,#0F5C6B 0%,#0E7C5A 55%,#0B1A22 100%)}
+.tr-brasil .tr-badge{position:absolute;top:18px;right:18px}
+.tr-brasil .nx-m{color:#FFC531}
+.tr-brasil h2{margin:0;font-size:clamp(44px,7vw,96px);line-height:.9}
+.tr-brasil p{margin:0;max-width:460px;font-size:17px;color:rgba(247,244,236,.88)}
+.tr-flota{display:none}
+html[data-page="trips"] .tr-flota{position:fixed;right:16px;bottom:16px;z-index:60;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 18px;border-radius:999px;background:#25D366;color:#0B1A22;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+@media(max-width:960px){.tr-acts{grid-template-columns:repeat(2,minmax(0,1fr))}.tr-casa{grid-template-columns:1fr}}
+@media(max-width:640px){
+  .tr-gomon{grid-template-columns:1fr}.tr-gomon img{min-height:0;aspect-ratio:16/9}
+  .tr-gal{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:110px}
+  .tr-gal img:nth-child(6){grid-column:auto}.tr-gal img:last-child{grid-column:span 2}
+  .tr-act h3{font-size:19px}.tr-act p{font-size:13px}
+  .tr-cta .nx-btn{flex:1 1 100%}
+  .tr-logo{font-size:13px}.tr-logo img,.tr-logo svg{width:28px;height:28px}
+}
 [data-pg] + [data-pg]{border-top:1px solid var(--divider)}
 .quickstart,.hero{background:var(--bg)!important}
 #testimonios,#anatomia,#calculadora,#maniobras,#glosario,#marcas,#comparador{background:var(--sand)}
@@ -2030,6 +2087,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <a href="/instructores" data-nav="instructores" data-en="Instructors">Instructores</a>
       <a href="/equipos" data-nav="equipos" data-en="Gear">Equipos</a>
       <a href="/articulos" data-nav="articulos" data-en="Articles">Artículos</a>
+      <a href="/trips" data-nav="trips">Trips</a>
       </nav>
       <button class="nav-rail__arrow nav-rail__arrow--next" id="navNext" type="button" tabindex="-1" aria-label="Ver más opciones del menú" data-en-aria-label="Show more menu items">›</button>
     </div>
@@ -2068,6 +2126,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <a href="/instructores" data-nav="instructores"><span data-en="Instructors">Instructores</span><span class="arrow">›</span></a>
   <a href="/equipos" data-nav="equipos"><span data-en="Gear">Equipos</span><span class="arrow">›</span></a>
   <a href="/articulos" data-nav="articulos"><span data-en="Articles">Artículos</span><span class="arrow">›</span></a>
+  <a href="/trips" data-nav="trips"><span>Trips</span><span class="arrow">›</span></a>
   <div class="nav-drawer__footer">
     <button class="nav-drawer__theme" id="drawerTheme">
       <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -4010,6 +4069,47 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <!-- ============================================================ DISCLAIMER ============================================================ -->
 <!-- Comunidad: tira de fotos en todas las páginas -->
+<!-- ============================================================ TRIPS (Escuela de Wingfoil × La Olita) ============================================================ -->
+<section class="nx-intro nx-intro--foto tr-intro" data-pg="trips" id="pagina-trips">
+  <img class="nx-intro__bg" src="/assets/img/trips/hero.jpg" alt="" fetchpriority="high"/>
+  <div class="nx-wrap nx-intro__grid">
+    <div class="nx-stack">
+    <div class="tr-logos" aria-label="Escuela de Wingfoil y La Olita"><span class="tr-logo tr-logo--ewf"><svg width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M18 16 C14 10 7 8 2 10 C7 11 12 13 15 17 Z" fill="currentColor" opacity=".9"/><path d="M18 16 C22 10 29 8 34 10 C29 11 24 13 21 17 Z" fill="currentColor" opacity=".75"/><path d="M15 17 C16 19 18 20 20 19 L21 17 C20 18 18 18.5 16 17.5 Z" fill="currentColor"/><circle cx="21.5" cy="16" r="2" fill="currentColor"/></svg><b>Escuela de Wingfoil</b></span><span class="tr-x" aria-hidden="true">×</span><span class="tr-logo tr-logo--olita"><img src="/assets/img/trips/la-olita-logo.png" alt="" width="34" height="34"/><b>La Olita</b></span></div>
+    <span class="nx-m">Trips · Temporada diciembre a abril</span>
+    <h1 class="nx-d nx-intro__t">Mar y campo en Chapadmalal.</h1>
+    <p class="nx-lead">Escuela de Wingfoil se une a La Olita para una experiencia completa: casas de campo rodeadas de naturaleza, a minutos de los mejores picos de la costa, con clases de wingfoil, kitesurf, surf y surf foil. De diciembre a abril, verano y otoño en el mar.</p>
+    <div class="tr-cta"><a class="nx-btn tr-wa" href="https://wa.me/5491138101625?text=Hola%20La%20Olita%2C%20vengo%20de%20la%20web%20Escuela%20de%20Wingfoil.%20Estoy%20interesado%20en%20el%20trip%20a%20Chapadmalal%20y%20me%20gustar%C3%ADa%20saber%20m%C3%A1s%20sobre%20precios%2C%20fechas%20y%20actividades.%20%C2%BFMe%20podr%C3%ADan%20pasar%20un%20resumen%3F" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg>Consultar por WhatsApp</a><a class="nx-btn nx-btn--glass" href="mailto:info@laolita.com?subject=Consulta%20Trip%20Chapadmalal%20-%20Escuela%20de%20Wingfoil&amp;body=Hola%20La%20Olita%2C%20vengo%20de%20la%20web%20Escuela%20de%20Wingfoil.%20Estoy%20interesado%20en%20el%20trip%20a%20Chapadmalal%20y%20me%20gustar%C3%ADa%20saber%20m%C3%A1s%20sobre%20precios%2C%20fechas%20y%20actividades.%20%C2%BFMe%20podr%C3%ADan%20pasar%20un%20resumen%3F">Escribir un mail</a></div>
+    <nav class="nx-chips" aria-label="Destinos"><a class="nx-chip" href="#trip-chapadmalal">01 Chapadmalal</a><a class="nx-chip" href="#trip-brasil">02 Brasil · próximamente</a></nav>
+    </div>
+    <figure class="nx-intro__fig"><img src="/assets/img/trips/cartel-800.jpg" alt="Entrada de La Olita, en Chapadmalal" loading="lazy"/></figure>
+  </div>
+</section>
+
+<section class="tr-dest" data-pg="trips" id="trip-chapadmalal">
+  <div class="nx-wrap">
+    <header class="tr-head"><span class="nx-m">Destino 01 · Costa atlántica</span><h2 class="nx-d">Chapadmalal <span class="tr-badge tr-badge--on">Disponible</span></h2><p>Clases personalizadas o grupales, para arrancar de cero o subir de nivel.</p></header>
+    <div class="tr-acts"><article class="tr-act"><img src="/assets/img/wf-15151064-800.jpg" alt="Rider de wingfoil navegando" loading="lazy" width="800" height="600"/><div><h3 class="nx-d">Wingfoil</h3><p>Con el viento de la costa: del primer vuelo a las primeras olas con ala.</p></div></article><article class="tr-act"><img src="/assets/img/trips/kite-800.jpg" alt="Kitesurfista saltando sobre el mar" loading="lazy" width="800" height="600"/><div><h3 class="nx-d">Kitesurf</h3><p>Sesiones y clases para cuando el viento sopla fuerte en la playa.</p></div></article><article class="tr-act"><img src="/assets/img/trips/surffoil-800.jpg" alt="Rider de surf foil en una ola de Chapadmalal" loading="lazy" width="800" height="600"/><div><h3 class="nx-d">Surf foil</h3><p>Volar sobre la ola con foil: menos esfuerzo, olas más largas.</p></div></article><article class="tr-act"><img src="/assets/img/trips/surf-800.jpg" alt="Clase de surf en Chapadmalal" loading="lazy" width="800" height="600"/><div><h3 class="nx-d">Surf</h3><p>Surf de siempre, con olas para cada nivel en los picos de Chapadmalal.</p></div></article></div>
+    <div class="tr-gomon">
+      <img src="/assets/img/trips/ola-800.jpg" alt="Ola rompiendo en Chapadmalal" loading="lazy" width="800" height="600"/>
+      <div><span class="nx-m">Nuestro diferencial en el agua</span><h3 class="nx-d">Gomón de apoyo en el mar.</h3><p>Un gomón te acompaña toda la sesión: asistencia si algo falla y remolque (tow-in) hasta la ola. Menos remada, más olas por sesión y un aprendizaje mucho más rápido.</p></div>
+    </div>
+    <div class="tr-casa">
+      <div class="tr-casa__txt"><span class="nx-m">La estadía · La Olita</span><h3 class="nx-d">Entre el mar y el campo.</h3><p>Casas de campo con galería, jardín y hamacas, en el silencio de Chapadmalal. Después del agua: masajes, yoga en la playa y fogón al atardecer.</p>
+        <ul class="tr-tags"><li>Habitaciones dobles y con cuchetas</li><li>Cocina equipada</li><li>Galería y jardín</li><li>Masajes</li><li>Yoga</li><li>Fogón en la playa</li></ul>
+      </div>
+      <div class="tr-gal"><img src="/assets/img/trips/frente-800.jpg" alt="Frente de una de las casas de La Olita, con galería de madera" loading="lazy" width="800" height="600"/><img src="/assets/img/trips/cuarto-800.jpg" alt="Habitación doble con cama matrimonial" loading="lazy" width="800" height="600"/><img src="/assets/img/trips/cuchetas-800.jpg" alt="Habitación con cuchetas" loading="lazy" width="800" height="600"/><img src="/assets/img/trips/cocina-800.jpg" alt="Cocina equipada" loading="lazy" width="800" height="600"/><img src="/assets/img/trips/hamaca-800.jpg" alt="Hamaca paraguaya en el jardín" loading="lazy" width="800" height="600"/><img src="/assets/img/trips/masajes-800.jpg" alt="Masajes al aire libre" loading="lazy" width="800" height="600"/><img src="/assets/img/trips/yoga-800.jpg" alt="Clase de yoga en la playa" loading="lazy" width="800" height="600"/><img src="/assets/img/trips/fogon-800.jpg" alt="Fogón en la playa con el grupo" loading="lazy" width="800" height="600"/><img src="/assets/img/trips/quincho-800.jpg" alt="Quincho con hamaca y mesa" loading="lazy" width="800" height="600"/><img src="/assets/img/trips/bano-800.jpg" alt="Baño con ducha" loading="lazy" width="800" height="600"/><img src="/assets/img/trips/reposera-800.jpg" alt="Galería con reposeras" loading="lazy" width="800" height="600"/><img src="/assets/img/trips/atardecer-800.jpg" alt="Atardecer sobre los acantilados de Chapadmalal" loading="lazy" width="800" height="600"/></div>
+    </div>
+    <div class="tr-final"><p class="nx-d">¿Precios, fechas y disponibilidad? Escribile directo a La Olita.</p><div class="tr-cta"><a class="nx-btn tr-wa" href="https://wa.me/5491138101625?text=Hola%20La%20Olita%2C%20vengo%20de%20la%20web%20Escuela%20de%20Wingfoil.%20Estoy%20interesado%20en%20el%20trip%20a%20Chapadmalal%20y%20me%20gustar%C3%ADa%20saber%20m%C3%A1s%20sobre%20precios%2C%20fechas%20y%20actividades.%20%C2%BFMe%20podr%C3%ADan%20pasar%20un%20resumen%3F" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg>WhatsApp</a><a class="nx-btn nx-btn--line" href="mailto:info@laolita.com?subject=Consulta%20Trip%20Chapadmalal%20-%20Escuela%20de%20Wingfoil&amp;body=Hola%20La%20Olita%2C%20vengo%20de%20la%20web%20Escuela%20de%20Wingfoil.%20Estoy%20interesado%20en%20el%20trip%20a%20Chapadmalal%20y%20me%20gustar%C3%ADa%20saber%20m%C3%A1s%20sobre%20precios%2C%20fechas%20y%20actividades.%20%C2%BFMe%20podr%C3%ADan%20pasar%20un%20resumen%3F">info@laolita.com</a></div></div>
+  </div>
+</section>
+
+<section class="tr-dest tr-dest--pronto" data-pg="trips" id="trip-brasil">
+  <div class="nx-wrap">
+    <div class="tr-brasil"><span class="tr-badge">Próximamente</span><span class="nx-m">Destino 02</span><h2 class="nx-d">Brasil</h2><p>Viento constante, agua cálida y lagunas planas. Estamos armando el próximo trip.</p></div>
+  </div>
+</section>
+<a class="tr-flota" data-pg="trips" href="https://wa.me/5491138101625?text=Hola%20La%20Olita%2C%20vengo%20de%20la%20web%20Escuela%20de%20Wingfoil.%20Estoy%20interesado%20en%20el%20trip%20a%20Chapadmalal%20y%20me%20gustar%C3%ADa%20saber%20m%C3%A1s%20sobre%20precios%2C%20fechas%20y%20actividades.%20%C2%BFMe%20podr%C3%ADan%20pasar%20un%20resumen%3F" target="_blank" rel="noopener" aria-label="Consultar el trip por WhatsApp"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg><span>Consultar</span></a>
+
 <section class="tribu" aria-labelledby="tribuT">
   <div class="nx-wrap tribu__head">
     <div>
@@ -4080,7 +4180,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <p class="footer__desc" data-en="The most complete free wingfoil learning platform in Argentina. Made by riders, for riders.">La plataforma educativa gratuita de wingfoil más completa de Argentina. Creada por riders, para riders.</p>
       </div>
       <nav class="nx-foot-nav" aria-label="Páginas">
-        <a href="/aprender" data-en="Learn">Aprender</a><a href="/spots">Spots</a><a href="/instructores" data-en="Instructors">Instructores</a><a href="/equipos" data-en="Gear">Equipos</a><a href="/articulos" data-en="Articles">Artículos</a>
+        <a href="/aprender" data-en="Learn">Aprender</a><a href="/spots">Spots</a><a href="/instructores" data-en="Instructors">Instructores</a><a href="/equipos" data-en="Gear">Equipos</a><a href="/articulos" data-en="Articles">Artículos</a><a href="/trips">Trips</a>
       </nav>
       <div class="footer__links">
         <div class="footer__col">
@@ -4093,6 +4193,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <li><a href="#faq">Preguntas frecuentes</a></li>
             <li><a href="#riders">Riders & Legends</a></li>
             <li><a href="/articulos">Artículos</a></li>
+            <li><a href="/trips">Trips</a></li>
           </ul>
         </div>
         <div class="footer__col">
@@ -7657,6 +7758,7 @@ if(/^\/venta-de-wingfoil\/?$/.test(location.pathname)){window.addEventListener('
     instructores: { url:'/instructores', t:'Instructores de wingfoil en Argentina | Escuela de Wingfoil', d:'Directorio de instructores de wingfoil en Argentina. Elegí por spot y nivel, mirá su perfil y escribile directo por WhatsApp.' },
     equipos:      { url:'/equipos',      t:'Precios de equipos de wingfoil | Escuela de Wingfoil', d:'Precios de alas, tablas y foils de wingfoil en Mercado Libre, relevados todos los días, y comparador con avisos de Facebook Marketplace.' },
     articulos:    { url:'/articulos',    t:'Artículos y guías de wingfoil | Escuela de Wingfoil', d:'28 artículos de wingfoil en español: cómo empezar, técnica, viento, equipo, seguridad y los mejores spots de Argentina y Brasil.' },
+    trips:        { url:'/trips',        t:'Trips de wingfoil, kite y surf en Chapadmalal | Escuela de Wingfoil', d:'Viví Chapadmalal con Escuela de Wingfoil y La Olita: clases de wingfoil, kitesurf, surf y surf foil con gomón de apoyo, y estadía entre el mar y el campo. De diciembre a abril.' },
   };
   var desc = document.querySelector('meta[name="description"]');
   var canon = document.querySelector('link[rel="canonical"]');

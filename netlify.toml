@@ -83,6 +83,11 @@
   status = 200
 
 [[redirects]]
+  from = "/trips"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
   from = "/herramientas"
   to = "/equipos"
   status = 301

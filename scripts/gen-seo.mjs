@@ -1,6 +1,6 @@
 // Genera las páginas con SEO propio a partir de index.html:
 //   · spot-<nombre>.html  → una ficha por spot (título, descripción, canonical y schema propios)
-//   · aprender.html, spots.html, instructores.html, equipos.html, articulos.html
+//   · aprender.html, spots.html, instructores.html, equipos.html, articulos.html, trips.html
 //     → copias de index.html con el <head> de cada página (sin esto, Google veía
 //       el mismo título y el canonical de la home en las cinco)
 // Se corre solo en cada deploy de Netlify (ver netlify.toml). A mano: node scripts/gen-seo.mjs
@@ -293,6 +293,7 @@ const PAGINAS = {
   instructores: ['Instructores de wingfoil en Argentina | Escuela de Wingfoil', 'Directorio de instructores de wingfoil en Argentina. Elegí por spot y nivel, mirá su perfil y escribile directo por WhatsApp.', 'Instructores'],
   equipos: ['Precios de equipos de wingfoil | Escuela de Wingfoil', 'Precios de alas, tablas y foils de wingfoil en Mercado Libre, relevados todos los días, y comparador con avisos de Facebook Marketplace.', 'Equipos'],
   articulos: ['Artículos y guías de wingfoil | Escuela de Wingfoil', '28 artículos de wingfoil en español: cómo empezar, técnica, viento, equipo, seguridad y los mejores spots de Argentina y Brasil.', 'Artículos'],
+  trips: ['Trips de wingfoil, kite y surf en Chapadmalal | Escuela de Wingfoil', 'Viví Chapadmalal con Escuela de Wingfoil y La Olita: clases de wingfoil, kitesurf, surf y surf foil con gomón de apoyo, y estadía entre el mar y el campo. De diciembre a abril.', 'Trips'],
 };
 
 function pagina(slug) {
