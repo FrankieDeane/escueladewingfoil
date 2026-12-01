@@ -4325,6 +4325,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   function abrir(b){ lista=[].slice.call(b.closest('.tr-gal')?b.closest('.tr-gal').querySelectorAll('.tr-ph'):document.querySelectorAll('#trip-chapadmalal .tr-ph,#trip-olita .tr-ph')); antes=b; ver(lista.indexOf(b)); lb.hidden=false; document.documentElement.classList.add('tr-lb-on'); lb.querySelector('.tr-lb__x').focus(); }
   function cerrar(){ lb.hidden=true; img.removeAttribute('src'); document.documentElement.classList.remove('tr-lb-on'); if(antes) antes.focus(); }
   // GA4: clics de contacto del trip (trip_whatsapp, trip_mail, trip_mapa)
+  // Conteo propio de clics (Supabase) para el informe diario a La Olita
+  window.trContar=function(tipo,lugar,via){ try{ fetch('https://pfwazngwcvirdeyamvsd.supabase.co/rest/v1/rpc/sitio_trip_click',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:'sb_publishable_5wLxVtnFy4IMOAMK_rzZ-A_cZ1TSOeV'},body:JSON.stringify({p_tipo:tipo,p_lugar:lugar||null,p_via:via||null,p_disp:matchMedia('(max-width:820px)').matches?'celu':'compu'})}).catch(function(){}); }catch(err){} };
+  document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a[data-ga]'); if(!a) return; var t={trip_whatsapp:'whatsapp',trip_mapa:'mapa'}[a.getAttribute('data-ga')]; if(t) trContar(t,a.getAttribute('data-lugar')); });
   document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a[data-ga]'); if(!a) return; try{ if(typeof gtag==='function') gtag('event',a.getAttribute('data-ga'),{destino:'chapadmalal',lugar:a.getAttribute('data-lugar'),transport_type:'beacon'}); }catch(err){} });
   document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('.tr-ph'); if(b){ e.preventDefault(); abrir(b); } });
   lb.addEventListener('click',function(e){ if(e.target.closest('.tr-lb__prev')) ver(i-1); else if(e.target.closest('.tr-lb__next')) ver(i+1); else if(e.target===lb||e.target.closest('.tr-lb__x')) cerrar(); });
@@ -4344,9 +4347,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     var btn=t.closest('.tr-mail__btn');
     if(btn){ var m=btn.parentNode.querySelector('.tr-mail__menu'); var abrir=m.hidden; cerrarTodo(m); m.hidden=!abrir; btn.setAttribute('aria-expanded',String(abrir));
       if(abrir){ y0=scrollY; var r=btn.getBoundingClientRect(), h=m.offsetHeight, w=m.offsetWidth; m.style.left=Math.max(12,Math.min(r.left,innerWidth-w-12))+'px'; m.style.top=(r.bottom+h+8>innerHeight&&r.top-h-8>0?r.top-h-8:r.bottom+8)+'px'; }
-      if(abrir){ ga('trip_mail',{lugar:btn.getAttribute('data-lugar')}); var p=m.querySelector('a'); if(p) p.focus({preventScroll:true}); } return; }
+      if(abrir){ ga('trip_mail',{lugar:btn.getAttribute('data-lugar')}); if(window.trContar) trContar('mail',btn.getAttribute('data-lugar')); var p=m.querySelector('a'); if(p) p.focus({preventScroll:true}); } return; }
     var op=t.closest('.tr-mail__menu [data-via]');
-    if(op){ var w=op.closest('.tr-mail'), via=op.getAttribute('data-via'); ga('trip_mail_via',{via:via,lugar:w.querySelector('.tr-mail__btn').getAttribute('data-lugar')});
+    if(op){ var w=op.closest('.tr-mail'), via=op.getAttribute('data-via'); ga('trip_mail_via',{via:via,lugar:w.querySelector('.tr-mail__btn').getAttribute('data-lugar')}); if(window.trContar) trContar('mail_via',w.querySelector('.tr-mail__btn').getAttribute('data-lugar'),via);
       if(via==='copiar'){ var s=op.querySelector('span'); var ok=function(){ s.textContent='¡Copiado! info@laolita.com'; setTimeout(function(){ s.textContent='Copiar el mail'; },2200); };
         if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText('info@laolita.com').then(ok,function(){ s.textContent='info@laolita.com'; }); } else { s.textContent='info@laolita.com'; } return; }
       setTimeout(function(){ cerrarTodo(); },150); return; }
