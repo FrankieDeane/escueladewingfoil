@@ -2485,8 +2485,10 @@ var TRIP_IMG = '/assets/img/trips/';
 var TRIP_FOTOS = [['hero.jpg', 'Las olas de Chapadmalal'], ['aerea-800.jpg', 'Mar y campo, desde el aire'], ['frente-800.jpg', 'Tu cabaña en La Olita']];
 var WA_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.2-.3-.2-.5-.3Z"/></svg>';
 function tripEstado(){ var e = leer('trip', {}); return {dia: e.dia || '', wa: e.wa || 0, no: e.no || 0, visto: e.visto || 0}; }
+// Al informe diario solo van los toques a WhatsApp (pedido de Francisco, 2/12). Las vistas quedan solo en GA4.
 function tripContar(tipo, lugar){
   evento(tipo === 'vista' ? 'bramador_trip_vista' : 'bramador_trip_whatsapp', {lugar: lugar});
+  if (tipo !== 'whatsapp') return;
   try { fetch(SB + '/rest/v1/rpc/sitio_trip_click', {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json', apikey: SB_KEY},
     body: JSON.stringify({p_tipo: tipo, p_lugar: lugar, p_via: null, p_disp: 'celu'})}).catch(function(){}); } catch(e){}
 }
