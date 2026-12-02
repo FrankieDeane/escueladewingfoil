@@ -907,7 +907,7 @@ function vistaSpot(id){ var t = turno;
       '<div class="spot-ahora"><b>' + r0(cur.wind_speed_10m) + '</b> kn ' + rumbo(cur.wind_direction_10m) + ' <span>· ráfagas <b>' + r0(cur.wind_gusts_10m) + '</b></span>' +
         (rachado(cur.wind_speed_10m, cur.wind_gusts_10m) ? ' <em class="rachado">⚠ Rachado</em>' : '') + '</div><p>' + (pico ? 'Pico del día: ' + hhmm(pico.ms) + ' · ' + r0(pico.kn) + ' kn' + (pico.ev.ok ? ' · ala de ' + ala(pico.kn, p.peso) + ' m' : '') : esc(spot.sub)) + '</p></div>' +
       brujula(cur.wind_direction_10m, spot.arco, 96) + '</div></div>' + sel +
-      '<div id="rayosBox"></div><div id="cambioBox"></div>' + mapaLlegaHtml() + aguaHtml(spot, aguaS) + reportesHtml(spot) +
+      '<div id="rayosBox"></div><div id="cambioBox"></div>' + mapaLlegaHtml() + aguaHtml(spot, aguaS) +
       solTira(d) +
       '<div class="tarj vidrio"><p class="tit">Próximas 24 horas</p><div class="barras">' + barras.map(function(b, j){
         return '<div class="barra">' + (tormenta(b.code) ? '<small>⚡</small>' : b.pp >= 50 ? '<small>💧</small>' : '') +
@@ -921,7 +921,7 @@ function vistaSpot(id){ var t = turno;
       '<div class="tarj vidrio"><p class="tit">El mes · tocá un día</p><div class="cal">' + cal + '</div>' +
       '<p style="margin:10px 0 0;font-size:12px;line-height:1.35;color:#8FA9BF">Los primeros 16 días: nudos máximos con luz. Los punteados: tendencia (probabilidad de un día de +12 kn según los últimos 20 años).</p></div>' +
       '<div style="padding:12px 16px 0"><a class="btn btn--vidrio" href="#/alertas">🔔 Avisame cuando haya viento acá</a></div>');
-    if (t === turno) { cargarEstado(spot.id); ultimoPron = r[0]; vigilar(); }
+    if (t === turno) { ultimoPron = r[0]; vigilar(); }
   }).catch(function(){ pintarEn(t, sel + error()); });
 }
 
@@ -2473,6 +2473,7 @@ document.addEventListener('submit', function(e){
 // y poner el mismo número en version.json.
 // La app se actualiza sola al abrirla; la primera vez que abre la versión nueva, muestra qué cambió.
 var NOVEDADES = [
+  {v: '1.35', fecha: '4/12', cambios: ['Mi spot más directo: sacamos la tarjeta "En el spot ahora" para que veas el viento más rápido.']},
   {v: '1.33', fecha: '29/11', cambios: ['Registro más seguro: ahora revisamos que el nombre y el mail sean reales para frenar los registros falsos.']},
   {v: '1.32', fecha: '20/11', cambios: ['Nuevo: Radar de tormentas. Sobre el mapa satelital del río ves la lluvia y las tormentas de las próximas 6 horas, los rayos que están cayendo y el viento moviéndose. Tocá play y mirá cómo avanza. Lo abrís desde Hoy.']},
   {v: '1.31', fecha: '19/11', cambios: ['La altura real del río, medida en San Fernando, contra la marea de la tabla. En Mi spot ves las dos curvas y la diferencia; en Hoy te avisa si hay bajante o río crecido por sudestada.']},
