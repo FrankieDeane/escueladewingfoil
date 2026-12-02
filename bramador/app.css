@@ -495,3 +495,43 @@ a.rayos{text-decoration:none;color:inherit}
 .radar__horas{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:9.5px;color:var(--gris);margin-top:2px}
 .radar__hora{flex-shrink:0;min-width:74px;text-align:right;font-family:'DM Mono',monospace;font-size:12px}
 .radar__cred{position:absolute;z-index:3;right:12px;bottom:76px;font-size:9px;color:rgba(255,255,255,.5);text-shadow:0 1px 3px #000}
+
+/* Escapada mar y campo (La Olita): pop-up tipo historia + tarjetita en Hoy. Se lee en claro y en oscuro. */
+.trip{--tr-hoja:#0E1F29;--tr-tx:#EAF2F8;--tr-sub:#8FA9BF;--tr-chip:rgba(255,255,255,.08);--tr-l:rgba(255,255,255,.14);
+  position:fixed;inset:0;z-index:70;display:grid;grid-template-rows:minmax(0,54%) auto;max-width:480px;margin:0 auto;background:var(--tr-hoja);color:var(--tr-tx);animation:tripSube .35s cubic-bezier(.2,.9,.3,1.1)}
+@media (prefers-color-scheme:light){.trip{--tr-hoja:#FBF9F3;--tr-tx:#0B1A22;--tr-sub:#55697A;--tr-chip:rgba(11,26,34,.06);--tr-l:rgba(11,26,34,.12)}}
+@keyframes tripSube{from{transform:translateY(24px);opacity:0}}
+.trip__st{position:relative;overflow:hidden;background:#000}
+.trip__f{position:absolute;inset:0;background:center/cover;opacity:0;transition:opacity .5s;transform:scale(1.06)}
+.trip__f.on{opacity:1;animation:tripKb 4.2s linear forwards}
+@keyframes tripKb{to{transform:scale(1)}}
+.trip__st::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.45),transparent 30%,transparent 62%,rgba(0,0,0,.55));pointer-events:none}
+.trip__bar{position:absolute;top:calc(10px + var(--safe-t));left:10px;right:56px;display:flex;gap:4px;z-index:2}
+.trip__bar i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.35);overflow:hidden}
+.trip__bar i b{display:block;height:100%;width:0;background:#fff}
+.trip__bar i.ya b{width:100%}.trip__bar i.va b{animation:tripProg 4.2s linear forwards}
+@keyframes tripProg{to{width:100%}}
+.trip__zona{position:absolute;top:0;bottom:0;width:40%;z-index:1;border:0;background:transparent;cursor:pointer}
+.trip__zona--izq{left:0}.trip__zona--der{right:0}
+.trip__x{position:absolute;top:calc(8px + var(--safe-t));right:10px;z-index:3;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font:700 22px/1 'DM Sans',sans-serif;cursor:pointer;display:grid;place-items:center}
+.trip__ver{position:absolute;top:calc(24px + var(--safe-t));left:12px;z-index:2;background:var(--senal);color:var(--tinta);border-radius:999px;padding:5px 10px;font-weight:900;font-size:12px}
+.trip__cap{position:absolute;right:14px;bottom:12px;z-index:2;color:#fff;font-weight:800;font-size:13px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.trip__ho{padding:14px 16px calc(12px + var(--safe-b));display:grid;align-content:start;gap:10px;overflow-y:auto}
+.trip__lg{display:flex;align-items:center;gap:8px;font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--tr-sub)}
+.trip__lg img{width:34px;height:34px;border-radius:50%;background:#fff;padding:2px;border:2px solid var(--tr-l)}
+.trip h2{margin:0;font:800 40px/.9 'Bricolage Grotesque',sans-serif;letter-spacing:-.035em}
+.trip h2 small{display:block;font:800 15px 'DM Sans',sans-serif;letter-spacing:0;color:var(--senal);margin-top:6px}
+.trip__dat{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.trip__dat div{background:var(--tr-chip);border:1px solid var(--tr-l);border-radius:12px;padding:7px 9px;font-size:12px;line-height:1.2;color:var(--tr-sub)}
+.trip__dat strong{display:block;color:var(--tr-tx);font:800 15px 'Bricolage Grotesque',sans-serif}
+.trip__chs{display:flex;flex-wrap:wrap;gap:6px}
+.trip__chs span{border-radius:999px;padding:6px 11px;font-weight:800;font-size:13px;background:var(--tr-chip);border:1px solid var(--tr-l)}
+.trip__wa{display:flex;align-items:center;justify-content:center;gap:9px;min-height:56px;border-radius:16px;background:#25D366;color:#06240F;font-weight:900;font-size:17px;text-decoration:none}
+.trip__wa svg{width:22px;height:22px}
+.trip__no{border:0;background:transparent;color:var(--tr-sub);font-weight:800;font-size:13px;cursor:pointer;min-height:36px;justify-self:center;margin-top:-4px}
+.trip-ban{display:flex;gap:10px;align-items:center;width:calc(100% - 32px);margin:10px 16px 0;padding:8px;background:var(--vidrio);border:1px solid var(--linea);border-radius:16px;color:var(--texto);text-align:left;cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.trip-ban img{width:58px;height:58px;border-radius:11px;object-fit:cover;flex-shrink:0}
+.trip-ban span{min-width:0}.trip-ban b{display:block;font:800 16px/1.1 'Bricolage Grotesque',sans-serif}.trip-ban small{color:var(--gris);font-size:12px}
+.trip-ban em{margin-left:auto;font-style:normal;background:#25D366;color:#06240F;border-radius:10px;padding:8px 12px;font-weight:900;font-size:12px;flex-shrink:0}
+@media (prefers-reduced-motion:reduce){.trip,.trip__f.on{animation:none}.trip__bar i.va b{animation:none;width:100%}}
+.trip:focus{outline:none}
