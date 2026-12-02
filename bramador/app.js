@@ -819,11 +819,18 @@ function montarCam(){
   document.getElementById('camNom').textContent = cam.n;
   document.getElementById('camSub').textContent = cam.sub;
   document.querySelectorAll('.cam').forEach(function(b, i){ b.setAttribute('aria-pressed', i === camActual ? 'true' : 'false'); });
+  // Cartelito de la cámara: si el spot está cerca del Náutico y su anemómetro midió
+  // hace menos de 40 min, mostramos ESE dato (el mismo que abajo). Si no, el
+  // pronóstico, pero avisando que es pronóstico, para que no choque con lo medido.
   var kn = document.getElementById('camKn');
-  var t = ultimoPron && ultimoPron[cam.spot];
-  kn.textContent = t ? r0(t.current.wind_speed_10m) + ' kn ' + rumbo(t.current.wind_direction_10m) : '';
+  var t = ultimoPron && ultimoPron[cam.spot], m = ultimoMedido;
+  if (m && CERCA_CNSI.indexOf(cam.spot) >= 0 && Date.now() - m.t < 40 * 60e3) {
+    kn.innerHTML = r0(m.kn) + ' kn ' + flecha(m.dir) + ' ' + rumbo(m.dir) + '<small>medido · Náutico</small>';
+  } else if (t) {
+    kn.innerHTML = r0(t.current.wind_speed_10m) + ' kn ' + flecha(t.current.wind_direction_10m) + ' ' + rumbo(t.current.wind_direction_10m) + '<small>pronóstico</small>';
+  } else kn.textContent = '';
 }
-var ultimoPron = null;
+var ultimoPron = null, ultimoMedido = null;
 function vistaRio(){
   fondo('rio');
   var spot = spotPorId(perfil().spot);
@@ -837,7 +844,9 @@ function vistaRio(){
     '<div class="subt"><h2>Viento medido ahora</h2><span>cada 10 min</span></div>' +
     '<div class="estaciones" id="estaciones"><div class="est vidrio"><small>Cargando…</small></div></div>' +
     '<div class="tarj vidrio" id="orilla"></div>');
-  pronostico().then(function(t){ ultimoPron = t; montarCam(); }).catch(function(){ montarCam(); });
+  Promise.all([pronostico().catch(function(){ return null; }), cnsi().catch(function(){ return null; })]).then(function(r){
+    if (r[0]) ultimoPron = r[0]; ultimoMedido = r[1]; montarCam();
+  });
   Promise.all([cnsi().catch(function(){ return null; }), norden().catch(function(){ return null; })]).then(function(r){
     var c = r[0], n = r[1] && isFinite(r[1].kn) ? r[1] : null;
     var h = '';
@@ -2473,6 +2482,7 @@ document.addEventListener('submit', function(e){
 // y poner el mismo número en version.json.
 // La app se actualiza sola al abrirla; la primera vez que abre la versión nueva, muestra qué cambió.
 var NOVEDADES = [
+  {v: '1.36', fecha: '5/12', cambios: ['El río: el cartel de viento arriba de la cámara ahora muestra el viento medido en el Náutico (el mismo de abajo). Si no hay dato medido, dice que es pronóstico.']},
   {v: '1.33', fecha: '29/11', cambios: ['Registro más seguro: ahora revisamos que el nombre y el mail sean reales para frenar los registros falsos.']},
   {v: '1.32', fecha: '20/11', cambios: ['Nuevo: Radar de tormentas. Sobre el mapa satelital del río ves la lluvia y las tormentas de las próximas 6 horas, los rayos que están cayendo y el viento moviéndose. Tocá play y mirá cómo avanza. Lo abrís desde Hoy.']},
   {v: '1.31', fecha: '19/11', cambios: ['La altura real del río, medida en San Fernando, contra la marea de la tabla. En Mi spot ves las dos curvas y la diferencia; en Hoy te avisa si hay bajante o río crecido por sudestada.']},
