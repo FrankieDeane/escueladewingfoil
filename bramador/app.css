@@ -116,7 +116,9 @@ button{font:inherit;color:inherit}
 .player__cam a{display:block;width:100%;height:100%}
 .player__badge{position:absolute;left:12px;top:12px;z-index:2;display:flex;align-items:center;gap:6px;background:#FF3B3B;color:#fff;font-size:11px;font-weight:900;letter-spacing:.08em;padding:4px 9px;border-radius:8px;pointer-events:none}
 .player__badge i{width:7px;height:7px;border-radius:50%;background:#fff}
-.player__kn{position:absolute;right:12px;top:12px;z-index:2;background:rgba(11,26,34,.75);padding:5px 10px;border-radius:10px;font-weight:900;pointer-events:none}
+.player__kn{position:absolute;right:12px;top:12px;z-index:2;background:rgba(11,26,34,.75);padding:5px 10px;border-radius:10px;font-weight:900;pointer-events:none;text-align:right}
+.player__kn svg{width:15px;height:15px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.player__kn small{display:block;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.75;margin-top:1px}
 .player__pie{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:30px 14px 10px;background:linear-gradient(180deg,transparent,rgba(11,26,34,.9));pointer-events:none}
 .player__pie b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:800;line-height:1}
 .player__pie span{font-size:12px;opacity:.85}
