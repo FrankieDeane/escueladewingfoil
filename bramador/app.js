@@ -595,7 +595,7 @@ function vistaHoy(){ var t = turno;
         '<div class="hero__dir">del ' + rumbo(s.deg) + (rachado(s.kn, s.raf) ? ' · <span class="rachado">⚠ Rachado</span>' : '') + '</div>' +
         '<div class="hero__hasta">' + esc(linea) + '</div></div>' + brujula(s.deg, spot.arco, 112) + '</div></div></section>' +
       '<div id="rayosBox">' + rayosHtml(spot, ray) + '</div><div id="cambioBox"></div><div id="llegaBox"></div>' + rioAvisoHtml(rioEstado(r[5])) +
-      '<div id="patrocina" class="patrocina" hidden></div>' +
+      '<div id="patrocina" class="patrocina" hidden></div><div id="tripBox"></div>' +
       '<div class="datos">' +
         '<a class="dato" href="#/spot/' + spot.id + '"><small>AGUA</small><b>' + (aguaT ? r0(aguaT.c) + '° · ' + traje(aguaT.c) : '—') + '</b></a>' +
         '<a class="dato" href="#/spot/' + spot.id + '"><small>MAREA</small><b>' + (sigMarea ? (sigMarea.alta ? '▲ ' : '▼ ') + hhmm(sigMarea.t) : '—') + '</b></a>' +
@@ -620,6 +620,7 @@ function vistaHoy(){ var t = turno;
     pintar(html);
     // El sponsor llega después que el viento: nunca demora el vistazo.
     pintarSponsors(spot.id, t);
+    tripTarjeta();
     compartirDatos = {spot: spot, s: s, linea: linea, medido: !!med};
     avisarAlertas(todo);
     if (t === turno) { ultimoPron = todo; vigilar(); }
@@ -916,7 +917,7 @@ function vistaSpot(id){ var t = turno;
       '<div class="spot-ahora"><b>' + r0(cur.wind_speed_10m) + '</b> kn ' + rumbo(cur.wind_direction_10m) + ' <span>· ráfagas <b>' + r0(cur.wind_gusts_10m) + '</b></span>' +
         (rachado(cur.wind_speed_10m, cur.wind_gusts_10m) ? ' <em class="rachado">⚠ Rachado</em>' : '') + '</div><p>' + (pico ? 'Pico del día: ' + hhmm(pico.ms) + ' · ' + r0(pico.kn) + ' kn' + (pico.ev.ok ? ' · ala de ' + ala(pico.kn, p.peso) + ' m' : '') : esc(spot.sub)) + '</p></div>' +
       brujula(cur.wind_direction_10m, spot.arco, 96) + '</div></div>' + sel +
-      '<div id="rayosBox"></div><div id="cambioBox"></div>' + mapaLlegaHtml() + aguaHtml(spot, aguaS) + reportesHtml(spot) +
+      '<div id="rayosBox"></div><div id="cambioBox"></div>' + mapaLlegaHtml() + aguaHtml(spot, aguaS) +
       solTira(d) +
       '<div class="tarj vidrio"><p class="tit">Próximas 24 horas</p><div class="barras">' + barras.map(function(b, j){
         return '<div class="barra">' + (tormenta(b.code) ? '<small>⚡</small>' : b.pp >= 50 ? '<small>💧</small>' : '') +
@@ -930,7 +931,7 @@ function vistaSpot(id){ var t = turno;
       '<div class="tarj vidrio"><p class="tit">El mes · tocá un día</p><div class="cal">' + cal + '</div>' +
       '<p style="margin:10px 0 0;font-size:12px;line-height:1.35;color:#8FA9BF">Los primeros 16 días: nudos máximos con luz. Los punteados: tendencia (probabilidad de un día de +12 kn según los últimos 20 años).</p></div>' +
       '<div style="padding:12px 16px 0"><a class="btn btn--vidrio" href="#/alertas">🔔 Avisame cuando haya viento acá</a></div>');
-    if (t === turno) { cargarEstado(spot.id); ultimoPron = r[0]; vigilar(); }
+    if (t === turno) { ultimoPron = r[0]; vigilar(); }
   }).catch(function(){ pintarEn(t, sel + error()); });
 }
 
@@ -2309,6 +2310,7 @@ function bienvenida(){
   function entrar(){
     var pp = leer('perfil', {}); pp.peso = +r.value; guardar('perfil', pp);
     guardar('bienv', true);
+    if (falta) { var te = tripEstado(); te.dia = hoyISO(); guardar('trip', te); }
     el.remove(); document.getElementById('nav').hidden = false;
     router();
   }
@@ -2481,8 +2483,100 @@ document.addEventListener('submit', function(e){
 // Cada vez que se publica una mejora: sumar una entrada arriba de todo, cambiar VERSION en sw.js
 // y poner el mismo número en version.json.
 // La app se actualiza sola al abrirla; la primera vez que abre la versión nueva, muestra qué cambió.
+// ─────────────────────── ESCAPADA MAR Y CAMPO (La Olita) ───────────────────────
+// Pop-up del trip a Chapadmalal (Escuela de Wingfoil × La Olita), pedido por Francisco el 2/12.
+// Reglas: 1 vez por día, la primera vez que abre la app ese día. Si tocó WhatsApp, 30 días sin mostrar.
+// Si cerró 3 veces seguidas sin consultar, pasa a 1 vez por semana. Nunca el día que se registra,
+// nunca encima de la bienvenida y solo si entra a Hoy (no cuando abre desde un aviso a otra pantalla).
+// Al cerrarlo queda una tarjetita en Hoy. WhatsApp: el mismo link que el botón de /trips.
+var TRIP_WA = 'https://wa.me/5491138101625?text=Hola%20La%20Olita%2C%20vengo%20de%20la%20web%20Escuela%20de%20Wingfoil.%20Estoy%20interesado%20en%20el%20trip%20a%20Chapadmalal%20y%20me%20gustar%C3%ADa%20saber%20m%C3%A1s%20sobre%20precios%2C%20fechas%20y%20actividades.%20%C2%BFMe%20podr%C3%ADan%20pasar%20un%20resumen%3F';
+var TRIP_IMG = '/assets/img/trips/';
+var TRIP_FOTOS = [['hero.jpg', 'Las olas de Chapadmalal'], ['aerea-800.jpg', 'Mar y campo, desde el aire'], ['frente-800.jpg', 'Tu cabaña en La Olita']];
+var WA_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.2-.3-.2-.5-.3Z"/></svg>';
+function tripEstado(){ var e = leer('trip', {}); return {dia: e.dia || '', wa: e.wa || 0, no: e.no || 0, visto: e.visto || 0}; }
+// Al informe diario solo van los toques a WhatsApp (pedido de Francisco, 2/12). Las vistas quedan solo en GA4.
+function tripContar(tipo, lugar){
+  evento(tipo === 'vista' ? 'bramador_trip_vista' : 'bramador_trip_whatsapp', {lugar: lugar});
+  if (tipo !== 'whatsapp') return;
+  try { fetch(SB + '/rest/v1/rpc/sitio_trip_click', {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json', apikey: SB_KEY},
+    body: JSON.stringify({p_tipo: tipo, p_lugar: lugar, p_via: null, p_disp: 'celu'})}).catch(function(){}); } catch(e){}
+}
+function tripVerano(){
+  var g = partes(Date.now()), y = +g.year, hoy = Date.UTC(y, +g.month - 1, +g.day), ver = Date.UTC(y, 11, 21);
+  var d = Math.round((ver - hoy) / 864e5);
+  if (d > 0 && d <= 60) return 'Faltan ' + d + (d === 1 ? ' día' : ' días') + ' para el verano';
+  if (d <= 0 || hoy < Date.UTC(y, 2, 21)) return 'Temporada de verano';
+  return '';
+}
+function tripTocoWa(lugar){ var e = tripEstado(); e.wa = Date.now(); e.no = 0; guardar('trip', e); tripContar('whatsapp', lugar); }
+function tripTarjeta(){
+  var el = document.getElementById('tripBox'); if (!el) return;
+  if (Date.now() - tripEstado().wa < 30 * 864e5) { el.innerHTML = ''; return; }
+  el.innerHTML = '<button class="trip-ban" type="button" data-accion="trip"><img src="' + TRIP_IMG + 'aerea-800.jpg" alt="" width="58" height="58" loading="lazy">' +
+    '<span><b>Escapada mar y campo</b><small>Chapadmalal · Escuela de Wingfoil × La Olita</small></span><em>Ver</em></button>';
+  el.querySelector('button').onclick = function(){ tripAbrir('tarjeta'); };
+}
+function tripDebeMostrar(){
+  if (!leer('bienv', false) || !leer('lead', false) || document.querySelector('.bienv')) return false;
+  var ruta = (location.hash || '#/').replace(/^#\/?/, '').split('/')[0] || 'hoy';
+  if (ruta !== 'hoy') return false;
+  var e = tripEstado(), ahora = Date.now();
+  if (e.dia === hoyISO()) return false;
+  if (ahora - e.wa < 30 * 864e5) return false;
+  if (e.no >= 3 && ahora - e.visto < 7 * 864e5) return false;
+  return true;
+}
+function tripAbrir(origen){
+  if (document.querySelector('.trip')) return;
+  var e = tripEstado(); e.dia = hoyISO(); e.visto = Date.now(); guardar('trip', e);
+  var lugar = origen === 'tarjeta' ? 'bramador_tarjeta' : 'bramador';
+  tripContar('vista', lugar);
+  var ver = tripVerano(), i = 0, timer = null;
+  var el = document.createElement('div');
+  el.className = 'trip'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Escapada mar y campo a Chapadmalal');
+  el.innerHTML = '<div class="trip__st">' +
+    TRIP_FOTOS.map(function(f, k){ return '<div class="trip__f' + (k ? '' : ' on') + '" style="background-image:url(' + TRIP_IMG + f[0] + ')"></div>'; }).join('') +
+    '<div class="trip__bar">' + TRIP_FOTOS.map(function(_, k){ return '<i' + (k ? '' : ' class="va"') + '><b></b></i>'; }).join('') + '</div>' +
+    (ver ? '<span class="trip__ver">' + ver + '</span>' : '') +
+    '<button class="trip__zona trip__zona--izq" type="button" aria-label="Foto anterior"></button><button class="trip__zona trip__zona--der" type="button" aria-label="Foto siguiente"></button>' +
+    '<button class="trip__x" type="button" data-cerrar aria-label="Cerrar">×</button>' +
+    '<div class="trip__cap">' + TRIP_FOTOS[0][1] + '</div></div>' +
+    '<div class="trip__ho">' +
+    '<div class="trip__lg"><img src="' + TRIP_IMG + 'la-olita-logo.png" alt="La Olita" width="34" height="34">Escuela de Wingfoil × La Olita</div>' +
+    '<h2>Mar y campo<small>Escapada a Chapadmalal</small></h2>' +
+    '<div class="trip__dat"><div><strong>Cabañas</strong>para 2, 3 o 4</div><div><strong>3 cuadras</strong>de Playa Cruz del Sur</div></div>' +
+    '<div class="trip__chs"><span>Surf</span><span>Wingfoil</span><span>Surffoil</span><span>Kitesurf</span></div>' +
+    '<a class="trip__wa" href="' + TRIP_WA + '" target="_blank" rel="noopener">' + WA_ICO + 'Consultar precios</a>' +
+    '<button class="trip__no" type="button" data-cerrar>Ahora no</button></div>';
+  document.body.appendChild(el);
+  var fs = el.querySelectorAll('.trip__f'), bs = el.querySelectorAll('.trip__bar i'), cap = el.querySelector('.trip__cap');
+  function foto(n){
+    i = (n + fs.length) % fs.length;
+    fs.forEach(function(f, k){ f.classList.remove('on'); if (k === i) { void f.offsetWidth; f.classList.add('on'); } });
+    bs.forEach(function(b, k){ b.className = k < i ? 'ya' : ''; }); void bs[i].offsetWidth; bs[i].className = 'va';
+    cap.textContent = TRIP_FOTOS[i][1];
+  }
+  timer = setInterval(function(){ foto(i + 1); }, 4200);
+  el.querySelector('.trip__zona--izq').onclick = function(){ clearInterval(timer); foto(i - 1); };
+  el.querySelector('.trip__zona--der').onclick = function(){ clearInterval(timer); foto(i + 1); };
+  var habia = document.activeElement;
+  function cerrar(consulto){
+    clearInterval(timer); document.removeEventListener('keydown', tecla); el.remove();
+    if (!consulto) { var s = tripEstado(); s.no++; guardar('trip', s); }
+    tripTarjeta(); try { habia && habia.focus(); } catch(e){}
+  }
+  function tecla(ev){ if (ev.key === 'Escape') cerrar(false); }
+  document.addEventListener('keydown', tecla);
+  el.querySelectorAll('[data-cerrar]').forEach(function(b){ b.onclick = function(){ cerrar(false); }; });
+  el.querySelector('.trip__wa').onclick = function(){ tripTocoWa(lugar); setTimeout(function(){ cerrar(true); }, 300); };
+  el.tabIndex = -1; el.focus({preventScroll: true});
+}
+function tripAlAbrir(){ setTimeout(function(){ if (tripDebeMostrar()) tripAbrir('app'); }, 1800); }
+
 var NOVEDADES = [
-  {v: '1.36', fecha: '5/12', cambios: ['El río: el cartel de viento arriba de la cámara ahora muestra el viento medido en el Náutico (el mismo de abajo). Si no hay dato medido, dice que es pronóstico.']},
+  {v: '1.36', fecha: '3/12', cambios: ['El río: el cartel de viento arriba de la cámara ahora muestra el viento medido en el Náutico (el mismo de abajo). Si no hay dato medido, dice que es pronóstico.']},
+  {v: '1.35', fecha: '3/12', cambios: ['Mi spot más directo: sacamos la tarjeta "En el spot ahora" para que veas el viento más rápido.']},
+  {v: '1.34', fecha: '03/12', cambios: ['Nuevo: Escapada mar y campo a Chapadmalal con La Olita. Lo ves una vez por día al abrir Bramador y queda en Hoy.']},
   {v: '1.33', fecha: '29/11', cambios: ['Registro más seguro: ahora revisamos que el nombre y el mail sean reales para frenar los registros falsos.']},
   {v: '1.32', fecha: '20/11', cambios: ['Nuevo: Radar de tormentas. Sobre el mapa satelital del río ves la lluvia y las tormentas de las próximas 6 horas, los rayos que están cayendo y el viento moviéndose. Tocá play y mirá cómo avanza. Lo abrís desde Hoy.']},
   {v: '1.31', fecha: '19/11', cambios: ['La altura real del río, medida en San Fernando, contra la marea de la tabla. En Mi spot ves las dos curvas y la diferencia; en Hoy te avisa si hay bajante o río crecido por sudestada.']},
@@ -2550,10 +2644,11 @@ function buscarVersion(){
   }).catch(function(){});
 }
 buscarVersion();
-document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') buscarVersion(); });
+document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') { buscarVersion(); tripAlAbrir(); } });
 novedades();
 bienvenida();
 if (leer('lead', false) && !rider().ok) registrarRider().catch(function(){});
 if (leer('bienv', false)) router();
 sincronizarPush();
+tripAlAbrir();
 })();
