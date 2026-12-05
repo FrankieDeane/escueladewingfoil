@@ -2493,8 +2493,13 @@ var TRIP_WA = 'https://wa.me/5491138101625?text=Hola%20La%20Olita%2C%20vengo%20d
 var TRIP_IMG = '/assets/img/trips/';
 var TRIP_FOTOS = [['hero.jpg', 'Las olas de Chapadmalal'], ['aerea-800.jpg', 'Mar y campo, desde el aire'], ['frente-800.jpg', 'Tu cabaña en La Olita']];
 var WA_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.2-.3-.2-.5-.3Z"/></svg>';
-function tripEstado(){ var e = leer('trip', {}); return {dia: e.dia || '', wa: e.wa || 0, no: e.no || 0, visto: e.visto || 0}; }
-// Al informe diario solo van los toques a WhatsApp (pedido de Francisco, 2/12). Las vistas quedan solo en GA4.
+// 5/12 (Bramador 1.37): se alterna con la Casa en Las Lomas de Miramar (Vicky). Un día una, al otro la otra.
+// Los toques a WhatsApp de la casa NO van al informe de La Olita: quedan solo en GA4 (bramador_miramar_whatsapp).
+var MIRA_WA = 'https://wa.me/5492235428546?text=' + encodeURIComponent('Hola Vicky, vi esta casa en escueladewingfoil.com.ar y estoy interesado.');
+var MIRA_IMG = '/assets/img/trips/miramar/';
+var MIRA_FOTOS = [['aerea.jpg', 'La casa desde el aire'], ['frente.jpg', 'Galería y parque'], ['living.jpg', 'Living'], ['comedor.jpg', 'Comedor'], ['cocina.jpg', 'Cocina con isla'], ['quincho.jpg', 'Quincho con parrilla'], ['dormitorio.jpg', 'Dormitorio principal'], ['cuarto-simples.jpg', 'Cuarto con camas simples'], ['bano-madera.jpg', 'Baño'], ['bano-ducha.jpg', 'Baño con ducha']];
+function tripEstado(){ var e = leer('trip', {}); return {dia: e.dia || '', wa: e.wa || 0, waM: e.waM || 0, no: e.no || 0, visto: e.visto || 0, ult: e.ult || ''}; }
+// Al informe diario solo van los toques a WhatsApp de La Olita (pedido de Francisco, 2/12). Las vistas quedan solo en GA4.
 function tripContar(tipo, lugar){
   evento(tipo === 'vista' ? 'bramador_trip_vista' : 'bramador_trip_whatsapp', {lugar: lugar});
   if (tipo !== 'whatsapp') return;
@@ -2508,13 +2513,27 @@ function tripVerano(){
   if (d <= 0 || hoy < Date.UTC(y, 2, 21)) return 'Temporada de verano';
   return '';
 }
-function tripTocoWa(lugar){ var e = tripEstado(); e.wa = Date.now(); e.no = 0; guardar('trip', e); tripContar('whatsapp', lugar); }
+var MES = 30 * 864e5;
+function tripTocoWa(cual, lugar){
+  var e = tripEstado(); e.no = 0;
+  if (cual === 'm') { e.waM = Date.now(); guardar('trip', e); evento('bramador_miramar_whatsapp', {lugar: lugar}); }
+  else { e.wa = Date.now(); guardar('trip', e); tripContar('whatsapp', lugar); }
+}
+// Cuál toca: se alterna; si ya consultó por una en los últimos 30 días, muestra la otra.
+function tripToca(){
+  var e = tripEstado(), ahora = Date.now(), okO = ahora - e.wa >= MES, okM = ahora - e.waM >= MES;
+  if (okO && okM) return e.ult === 'm' ? 'o' : 'm';
+  return okM ? 'm' : okO ? 'o' : '';
+}
 function tripTarjeta(){
   var el = document.getElementById('tripBox'); if (!el) return;
-  if (Date.now() - tripEstado().wa < 30 * 864e5) { el.innerHTML = ''; return; }
-  el.innerHTML = '<button class="trip-ban" type="button" data-accion="trip"><img src="' + TRIP_IMG + 'aerea-800.jpg" alt="" width="58" height="58" loading="lazy">' +
-    '<span><b>Escapada mar y campo</b><small>Chapadmalal · Escuela de Wingfoil × La Olita</small></span><em>Ver</em></button>';
-  el.querySelector('button').onclick = function(){ tripAbrir('tarjeta'); };
+  var e = tripEstado(), ahora = Date.now(), cual = e.ult || 'o';
+  if (cual === 'm' ? ahora - e.waM < MES : ahora - e.wa < MES) cual = cual === 'm' ? 'o' : 'm';
+  if (cual === 'm' ? ahora - e.waM < MES : ahora - e.wa < MES) { el.innerHTML = ''; return; }
+  el.innerHTML = cual === 'm'
+    ? '<button class="trip-ban" type="button"><img src="' + MIRA_IMG + 'aerea.jpg" alt="" width="58" height="58" loading="lazy"><span><b>Casa en Miramar</b><small>Para 8 a 10 · Las Lomas de Miramar</small></span><em>Ver</em></button>'
+    : '<button class="trip-ban" type="button"><img src="' + TRIP_IMG + 'aerea-800.jpg" alt="" width="58" height="58" loading="lazy"><span><b>Escapada mar y campo</b><small>Chapadmalal · Escuela de Wingfoil × La Olita</small></span><em>Ver</em></button>';
+  el.querySelector('button').onclick = function(){ tripAbrir('tarjeta', cual); };
 }
 function tripDebeMostrar(){
   if (!leer('bienv', false) || !leer('lead', false) || document.querySelector('.bienv')) return false;
@@ -2522,58 +2541,75 @@ function tripDebeMostrar(){
   if (ruta !== 'hoy') return false;
   var e = tripEstado(), ahora = Date.now();
   if (e.dia === hoyISO()) return false;
-  if (ahora - e.wa < 30 * 864e5) return false;
+  if (!tripToca()) return false;
   if (e.no >= 3 && ahora - e.visto < 7 * 864e5) return false;
   return true;
 }
-function tripAbrir(origen){
+function tripAbrir(origen, cual){
   if (document.querySelector('.trip')) return;
-  var e = tripEstado(); e.dia = hoyISO(); e.visto = Date.now(); guardar('trip', e);
+  cual = cual || tripToca() || 'o';
+  var e = tripEstado(); e.dia = hoyISO(); e.visto = Date.now(); e.ult = cual; guardar('trip', e);
   var lugar = origen === 'tarjeta' ? 'bramador_tarjeta' : 'bramador';
-  tripContar('vista', lugar);
+  if (cual === 'm') evento('bramador_miramar_vista', {lugar: lugar}); else tripContar('vista', lugar);
+  var m = cual === 'm', base = m ? MIRA_IMG : TRIP_IMG, fotos = m ? MIRA_FOTOS : TRIP_FOTOS;
   var ver = tripVerano(), i = 0, timer = null;
   var el = document.createElement('div');
-  el.className = 'trip'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Escapada mar y campo a Chapadmalal');
+  el.className = 'trip' + (m ? ' trip--m' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-label', m ? 'Casa en Las Lomas de Miramar' : 'Escapada mar y campo a Chapadmalal');
   el.innerHTML = '<div class="trip__st">' +
-    TRIP_FOTOS.map(function(f, k){ return '<div class="trip__f' + (k ? '' : ' on') + '" style="background-image:url(' + TRIP_IMG + f[0] + ')"></div>'; }).join('') +
-    '<div class="trip__bar">' + TRIP_FOTOS.map(function(_, k){ return '<i' + (k ? '' : ' class="va"') + '><b></b></i>'; }).join('') + '</div>' +
+    fotos.map(function(f, k){ return '<div class="trip__f' + (k ? '' : ' on') + '" style="background-image:url(' + base + f[0] + ')"></div>'; }).join('') +
+    '<div class="trip__bar">' + fotos.map(function(_, k){ return '<i' + (k ? '' : ' class="va"') + '><b></b></i>'; }).join('') + '</div>' +
     (ver ? '<span class="trip__ver">' + ver + '</span>' : '') +
     '<button class="trip__zona trip__zona--izq" type="button" aria-label="Foto anterior"></button><button class="trip__zona trip__zona--der" type="button" aria-label="Foto siguiente"></button>' +
     '<button class="trip__x" type="button" data-cerrar aria-label="Cerrar">×</button>' +
-    '<div class="trip__cap">' + TRIP_FOTOS[0][1] + '</div></div>' +
+    (m ? '<div class="trip__th">' + fotos.map(function(f, k){ return '<button type="button" data-i="' + k + '"' + (k ? '' : ' class="on"') + ' aria-label="' + f[1] + '"><img src="' + base + f[0] + '" alt=""></button>'; }).join('') + '</div>'
+       : '<div class="trip__cap">' + fotos[0][1] + '</div>') + '</div>' +
     '<div class="trip__ho">' +
-    '<div class="trip__lg"><img src="' + TRIP_IMG + 'la-olita-logo.png" alt="La Olita" width="34" height="34">Escuela de Wingfoil × La Olita</div>' +
-    '<h2>Mar y campo<small>Escapada a Chapadmalal</small></h2>' +
-    '<div class="trip__dat"><div><strong>Cabañas</strong>para 2, 3 o 4</div><div><strong>3 cuadras</strong>de Playa Cruz del Sur</div></div>' +
-    '<div class="trip__chs"><span>Surf</span><span>Wingfoil</span><span>Surffoil</span><span>Kitesurf</span></div>' +
-    '<a class="trip__wa" href="' + TRIP_WA + '" target="_blank" rel="noopener">' + WA_ICO + 'Consultar precios</a>' +
+    (m ? '<div class="trip__lg">Escuela de Wingfoil recomienda</div>' +
+         '<h2>Casa en Miramar<small>Las Lomas · alquiler temporario</small></h2>' +
+         '<div class="trip__dat trip__dat--3"><div><strong>8-10</strong>personas</div><div><strong>4</strong>dormitorios</div><div><strong>3</strong>baños</div></div>' +
+         '<div class="trip__chs"><span>A estrenar</span><span>Parque 3000 m²</span><span>Parrilla</span><span>Starlink</span><span>Mascotas</span></div>' +
+         '<a class="trip__wa" href="' + MIRA_WA + '" target="_blank" rel="noopener">' + WA_ICO + '<span>WhatsApp a Vicky<small>223 542-8546</small></span></a>' +
+         '<button class="trip__cr" type="button" data-otro>¿Son 2 a 4? Mirá las cabañas en Chapadmalal</button>'
+       : '<div class="trip__lg"><img src="' + TRIP_IMG + 'la-olita-logo.png" alt="La Olita" width="34" height="34">Escuela de Wingfoil × La Olita</div>' +
+         '<h2>Mar y campo<small>Escapada a Chapadmalal</small></h2>' +
+         '<div class="trip__dat"><div><strong>Cabañas</strong>para 2, 3 o 4</div><div><strong>3 cuadras</strong>de Playa Cruz del Sur</div></div>' +
+         '<div class="trip__chs"><span>Surf</span><span>Wingfoil</span><span>Surffoil</span><span>Kitesurf</span></div>' +
+         '<a class="trip__wa" href="' + TRIP_WA + '" target="_blank" rel="noopener">' + WA_ICO + 'Consultar precios</a>' +
+         '<button class="trip__cr" type="button" data-otro>¿Son 8 a 10? Mirá la casa en Miramar</button>') +
     '<button class="trip__no" type="button" data-cerrar>Ahora no</button></div>';
   document.body.appendChild(el);
-  var fs = el.querySelectorAll('.trip__f'), bs = el.querySelectorAll('.trip__bar i'), cap = el.querySelector('.trip__cap');
+  var fs = el.querySelectorAll('.trip__f'), bs = el.querySelectorAll('.trip__bar i'), cap = el.querySelector('.trip__cap'), ths = el.querySelectorAll('.trip__th button');
   function foto(n){
     i = (n + fs.length) % fs.length;
     fs.forEach(function(f, k){ f.classList.remove('on'); if (k === i) { void f.offsetWidth; f.classList.add('on'); } });
     bs.forEach(function(b, k){ b.className = k < i ? 'ya' : ''; }); void bs[i].offsetWidth; bs[i].className = 'va';
-    cap.textContent = TRIP_FOTOS[i][1];
+    if (cap) cap.textContent = fotos[i][1];
+    ths.forEach(function(b, k){ b.classList.toggle('on', k === i); });
+    if (ths[i]) try { ths[i].scrollIntoView({block: 'nearest', inline: 'center'}); } catch(e){}
   }
   timer = setInterval(function(){ foto(i + 1); }, 4200);
   el.querySelector('.trip__zona--izq').onclick = function(){ clearInterval(timer); foto(i - 1); };
   el.querySelector('.trip__zona--der').onclick = function(){ clearInterval(timer); foto(i + 1); };
+  ths.forEach(function(b){ b.onclick = function(){ clearInterval(timer); foto(+b.getAttribute('data-i')); }; });
   var habia = document.activeElement;
+  function quitar(){ clearInterval(timer); document.removeEventListener('keydown', tecla); el.remove(); }
   function cerrar(consulto){
-    clearInterval(timer); document.removeEventListener('keydown', tecla); el.remove();
+    quitar();
     if (!consulto) { var s = tripEstado(); s.no++; guardar('trip', s); }
     tripTarjeta(); try { habia && habia.focus(); } catch(e){}
   }
   function tecla(ev){ if (ev.key === 'Escape') cerrar(false); }
   document.addEventListener('keydown', tecla);
   el.querySelectorAll('[data-cerrar]').forEach(function(b){ b.onclick = function(){ cerrar(false); }; });
-  el.querySelector('.trip__wa').onclick = function(){ tripTocoWa(lugar); setTimeout(function(){ cerrar(true); }, 300); };
+  el.querySelector('[data-otro]').onclick = function(){ evento('bramador_trip_cambio', {a: m ? 'chapadmalal' : 'miramar'}); quitar(); tripAbrir(origen, m ? 'o' : 'm'); };
+  el.querySelector('.trip__wa').onclick = function(){ tripTocoWa(cual, lugar); setTimeout(function(){ cerrar(true); }, 300); };
   el.tabIndex = -1; el.focus({preventScroll: true});
 }
 function tripAlAbrir(){ setTimeout(function(){ if (tripDebeMostrar()) tripAbrir('app'); }, 1800); }
 
 var NOVEDADES = [
+  {v: '1.37', fecha: '5/12', cambios: ['Nuevo: Casa en Las Lomas de Miramar, para 8 a 10. Se alterna con Mar y campo: un día ves una y al otro la otra.']},
   {v: '1.36', fecha: '3/12', cambios: ['El río: el cartel de viento arriba de la cámara ahora muestra el viento medido en el Náutico (el mismo de abajo). Si no hay dato medido, dice que es pronóstico.']},
   {v: '1.35', fecha: '3/12', cambios: ['Mi spot más directo: sacamos la tarjeta "En el spot ahora" para que veas el viento más rápido.']},
   {v: '1.34', fecha: '03/12', cambios: ['Nuevo: Escapada mar y campo a Chapadmalal con La Olita. Lo ves una vez por día al abrir Bramador y queda en Hoy.']},
