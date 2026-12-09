@@ -601,7 +601,7 @@ function vistaHoy(){ var t = turno;
         '<a class="dato" href="#/spot/' + spot.id + '"><small>MAREA</small><b>' + (sigMarea ? (sigMarea.alta ? '▲ ' : '▼ ') + hhmm(sigMarea.t) : '—') + '</b></a>' +
         '<div class="dato"><small>LUZ</small><b>' + (luzMin > 0 ? Math.floor(luzMin / 60) + ' h ' + String(luzMin % 60).padStart(2, '0') : 'de noche') + '</b></div>' +
         '<a class="dato" href="#/perfil"><small>ALA HOY</small><b>' + (alaHoy ? alaHoy + ' m' : '—') + '</b></a>' +
-      '</div>' +
+      '</div>' + comunidadHtml() +
       solTira(d) +
       (pico ? '<div class="tarj vidrio pico">' + flecha(pico.deg, '') .replace('<svg', '<svg width="28" height="28" style="flex-shrink:0;fill:none;stroke:#FF5A2C;stroke-width:3;stroke-linecap:round;transform:rotate(' + r0(pico.deg) + 'deg)"') +
         '<div><b>Pico del día: ' + hhmm(pico.ms) + ' · ' + r0(pico.kn) + ' kn ' + rumbo(pico.deg) + (isFinite(pico.raf) ? ' · ráfagas ' + r0(pico.raf) : '') + '</b><p>' +
@@ -621,12 +621,54 @@ function vistaHoy(){ var t = turno;
     // El sponsor llega después que el viento: nunca demora el vistazo.
     pintarSponsors(spot.id, t);
     tripTarjeta();
+    comunidadContar(t);
     compartirDatos = {spot: spot, s: s, linea: linea, medido: !!med};
     avisarAlertas(todo);
     if (t === turno) { ultimoPron = todo; vigilar(); }
   }).catch(function(){ pintarEn(t, '<div class="cab">' + marca() + '</div>' + error()); });
 }
 var compartirDatos = null;
+// ─────────────────────────────── COMUNIDAD ───────────────────────────────
+// Pedido de Francisco (9/12): el total de personas que usan Bramador con un efecto de
+// contador, y un gracias por confiar en los datos. Cuenta personas (mails distintos),
+// no celulares: lo da el RPC bram_comunidad() con solo dos números, sin datos de nadie.
+function comunidadHtml(){
+  var c = leer('comunidad', null), nom = (perfil().nombre || '').trim().split(' ')[0];
+  return '<div class="comu" id="comu"' + (c ? '' : ' hidden') + '>' +
+    '<div class="comu__n"><b data-cuenta>' + (c ? c.total : 0) + '</b><small>RIDERS</small></div>' +
+    '<div class="comu__tx"><b>Gracias' + (nom ? ', ' + esc(nom) : '') + ', por confiar en estos datos.</b>' +
+    '<span>Somos <i data-total>' + (c ? c.total : '') + '</i> mirando el río con Bramador' +
+    '<em data-mes' + (c && c.mes > 0 ? '' : ' hidden') + '>+' + (c ? c.mes : 0) + ' este mes</em></span></div></div>';
+}
+function comunidadContar(t){
+  rpc('bram_comunidad').then(function(c){
+    if (!c || !c.total) return;
+    guardar('comunidad', c);
+    if (t !== turno) return;
+    var box = document.getElementById('comu'); if (!box) return;
+    box.hidden = false;
+    box.querySelector('[data-total]').textContent = c.total;
+    var mes = box.querySelector('[data-mes]'); mes.textContent = '+' + c.mes + ' este mes'; mes.hidden = !(c.mes > 0);
+    var n = box.querySelector('[data-cuenta]');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { n.textContent = c.total; return; }
+    // Cuenta de 0 al total cuando la tarjeta aparece en pantalla, frenando al final.
+    var arrancar = function(){
+      var t0 = null, dur = 1600;
+      box.classList.add('comu--va');
+      (function paso(ts){
+        if (t0 === null) t0 = ts;
+        var x = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - x, 4);
+        n.textContent = Math.round(c.total * e);
+        if (x < 1) requestAnimationFrame(paso); else box.classList.add('comu--listo');
+      })(performance.now());
+    };
+    n.textContent = 0;
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function(es){ if (es[0].isIntersecting) { io.disconnect(); arrancar(); } }, {threshold: .6});
+      io.observe(box);
+    } else arrancar();
+  }).catch(function(){});
+}
 // ─────────────────────────────── TARJETA PARA HISTORIAS ───────────────────────────────
 // El botón de compartir de Hoy arma una imagen vertical (1080×1920, el tamaño de las
 // historias de Instagram y WhatsApp) con la foto del spot, los nudos, la dirección y
@@ -2609,6 +2651,7 @@ function tripAbrir(origen, cual){
 function tripAlAbrir(){ setTimeout(function(){ if (tripDebeMostrar()) tripAbrir('app'); }, 1800); }
 
 var NOVEDADES = [
+  {v: '1.38', fecha: '9/12', cambios: ['Nuevo en Hoy: cuántos riders usan Bramador, y un gracias a cada uno por confiar en estos datos.']},
   {v: '1.37', fecha: '5/12', cambios: ['Nuevo: Casa en Las Lomas de Miramar, para 8 a 10. Se alterna con Mar y campo: un día ves una y al otro la otra.']},
   {v: '1.36', fecha: '3/12', cambios: ['El río: el cartel de viento arriba de la cámara ahora muestra el viento medido en el Náutico (el mismo de abajo). Si no hay dato medido, dice que es pronóstico.']},
   {v: '1.35', fecha: '3/12', cambios: ['Mi spot más directo: sacamos la tarjeta "En el spot ahora" para que veas el viento más rápido.']},
