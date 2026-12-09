@@ -549,3 +549,22 @@ a.rayos{text-decoration:none;color:inherit}
 .trip__wa span{line-height:1.1;text-align:left}
 .trip__cr{border:0;background:transparent;color:var(--senal);font-weight:800;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;justify-self:center;min-height:32px}
 
+/* Comunidad: contador de riders + gracias (1.38) */
+.comu{--cm-bg:linear-gradient(120deg,rgba(255,90,44,.20),rgba(11,26,34,.55) 55%);--cm-tx:var(--texto);--cm-sub:var(--gris);--cm-l:rgba(255,90,44,.35);
+  position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;margin:10px 16px 0;padding:12px 14px;border-radius:18px;
+  background:var(--cm-bg);border:1px solid var(--cm-l);color:var(--cm-tx);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.comu__n{display:flex;flex-direction:column;align-items:center;min-width:74px;line-height:1}
+.comu__n b{font-size:40px;font-weight:900;letter-spacing:-.03em;color:var(--senal);font-variant-numeric:tabular-nums}
+.comu__n small{font-size:10px;font-weight:800;letter-spacing:.16em;color:var(--cm-sub);margin-top:4px}
+.comu__tx{display:flex;flex-direction:column;gap:4px;min-width:0}
+.comu__tx b{font-size:15px;font-weight:800;line-height:1.2}
+.comu__tx span{font-size:12.5px;color:var(--cm-sub);line-height:1.35}
+.comu__tx i{font-style:normal;font-weight:800;color:var(--cm-tx)}
+.comu__tx em{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;font-style:normal;font-weight:800;font-size:11px;color:#0B1A22;background:var(--ok)}
+.comu__tx em[hidden]{display:none}
+.comu::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);transform:translateX(-110%);pointer-events:none}
+.comu--listo::after{animation:comuBrillo 1s ease-out}
+.comu--listo .comu__n b{animation:comuPop .45s ease-out}
+@keyframes comuBrillo{to{transform:translateX(110%)}}
+@keyframes comuPop{50%{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.comu::after,.comu--listo .comu__n b{animation:none}}
