@@ -595,7 +595,7 @@ function vistaHoy(){ var t = turno;
         '<div class="hero__dir">del ' + rumbo(s.deg) + (rachado(s.kn, s.raf) ? ' · <span class="rachado">⚠ Rachado</span>' : '') + '</div>' +
         '<div class="hero__hasta">' + esc(linea) + '</div></div>' + brujula(s.deg, spot.arco, 112) + '</div></div></section>' +
       '<div id="rayosBox">' + rayosHtml(spot, ray) + '</div><div id="cambioBox"></div><div id="llegaBox"></div>' + rioAvisoHtml(rioEstado(r[5])) +
-      '<div id="patrocina" class="patrocina" hidden></div><div id="tripBox"></div>' +
+      '<div id="patrocina" class="patrocina" hidden></div><div id="tripBox"></div><div id="fotoBox"></div>' +
       '<div class="datos">' +
         '<a class="dato" href="#/spot/' + spot.id + '"><small>AGUA</small><b>' + (aguaT ? r0(aguaT.c) + '° · ' + traje(aguaT.c) : '—') + '</b></a>' +
         '<a class="dato" href="#/spot/' + spot.id + '"><small>MAREA</small><b>' + (sigMarea ? (sigMarea.alta ? '▲ ' : '▼ ') + hhmm(sigMarea.t) : '—') + '</b></a>' +
@@ -620,7 +620,7 @@ function vistaHoy(){ var t = turno;
     pintar(html);
     // El sponsor llega después que el viento: nunca demora el vistazo.
     pintarSponsors(spot.id, t);
-    tripTarjeta();
+    tripTarjeta(); fotoTarjeta();
     comunidadContar(t);
     compartirDatos = {spot: spot, s: s, linea: linea, medido: !!med};
     avisarAlertas(todo);
@@ -2648,9 +2648,58 @@ function tripAbrir(origen, cual){
   el.querySelector('.trip__wa').onclick = function(){ tripTocoWa(cual, lugar); setTimeout(function(){ cerrar(true); }, 300); };
   el.tabIndex = -1; el.focus({preventScroll: true});
 }
+// ─────────────────────── FOTOGRAFÍA DE AUTOR (Pedro Demarchi) ───────────────────────
+// 11/12 (Bramador 1.39), pedido por Francisco: promocionar la venta de fotos de Pedro Demarchi.
+// Tarjeta fija en Hoy; al tocarla abre las fotos estilo historia. WhatsApp de Pedro, con la foto elegida en el mensaje.
+var PD_TEL = '5491123183320', PD_IMG = '/assets/img/trips/pedro/';
+var PD_FOTOS = [['acantilado', 'Acantilados y mar verde'], ['atardecer', 'Atardecer sobre los acantilados'], ['ola', 'La ola, en blanco y negro']];
+function pdWa(foto){ return 'https://wa.me/' + PD_TEL + '?text=' + encodeURIComponent(foto ? 'Hola Pedro, vi tus fotos en Bramador (Escuela de Wingfoil) y me interesa la foto “' + foto + '”.' : 'Hola Pedro, vi tus fotos en Bramador (Escuela de Wingfoil) y me interesa comprar una.'); }
+function fotoTarjeta(){
+  var el = document.getElementById('fotoBox'); if (!el) return;
+  el.innerHTML = '<button class="pd-ban" type="button"><span class="pd-ban__fs">' + PD_FOTOS.map(function(f){ return '<img src="' + PD_IMG + f[0] + '-600.jpg" alt="" loading="lazy">'; }).join('') + '</span>' +
+    '<span class="pd-ban__tx"><b>Fotografía de autor</b><small>Pedro Demarchi · el mar en tu pared</small></span><em>Ver</em></button>';
+  el.querySelector('button').onclick = fotoAbrir;
+}
+function fotoAbrir(){
+  if (document.querySelector('.trip')) return;
+  evento('bramador_pedro_vista', {});
+  var i = 0, timer = null, el = document.createElement('div');
+  el.className = 'trip trip--pd'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Fotografía de autor, Pedro Demarchi');
+  el.innerHTML = '<div class="trip__st">' +
+    PD_FOTOS.map(function(f, k){ return '<div class="trip__f' + (k ? '' : ' on') + '" style="background-image:url(' + PD_IMG + f[0] + '-xl.jpg)"></div>'; }).join('') +
+    '<div class="trip__bar">' + PD_FOTOS.map(function(_, k){ return '<i' + (k ? '' : ' class="va"') + '><b></b></i>'; }).join('') + '</div>' +
+    '<button class="trip__zona trip__zona--izq" type="button" aria-label="Foto anterior"></button><button class="trip__zona trip__zona--der" type="button" aria-label="Foto siguiente"></button>' +
+    '<button class="trip__x" type="button" data-cerrar aria-label="Cerrar">×</button><div class="trip__cap">' + PD_FOTOS[0][1] + '</div></div>' +
+    '<div class="trip__ho"><div class="trip__lg"><img src="' + PD_IMG + 'pedro.jpg" alt="" width="34" height="34">Pedro Demarchi · Fine Art</div>' +
+    '<h2>Llevate el mar a casa<small>Fotografía de autor 📸</small></h2>' +
+    '<div class="trip__chs"><span>Fine Art</span><span>Copias para enmarcar</span><span>Gauchito Gil ❤️‍🔥</span></div>' +
+    '<a class="trip__wa" href="' + pdWa(PD_FOTOS[0][1]) + '" target="_blank" rel="noopener">' + WA_ICO + '<span>Quiero esta foto<small>WhatsApp de Pedro</small></span></a>' +
+    '<a class="trip__cr" href="https://www.instagram.com/pitartstore/" target="_blank" rel="noopener">Ver la tienda: @pitartstore</a>' +
+    '<button class="trip__no" type="button" data-cerrar>Cerrar</button></div>';
+  document.body.appendChild(el);
+  var fs = el.querySelectorAll('.trip__f'), bs = el.querySelectorAll('.trip__bar i'), cap = el.querySelector('.trip__cap'), wa = el.querySelector('.trip__wa');
+  function foto(n){
+    i = (n + fs.length) % fs.length;
+    fs.forEach(function(f, k){ f.classList.remove('on'); if (k === i) { void f.offsetWidth; f.classList.add('on'); } });
+    bs.forEach(function(b, k){ b.className = k < i ? 'ya' : ''; }); void bs[i].offsetWidth; bs[i].className = 'va';
+    cap.textContent = PD_FOTOS[i][1]; wa.href = pdWa(PD_FOTOS[i][1]);
+  }
+  timer = setInterval(function(){ foto(i + 1); }, 4200);
+  el.querySelector('.trip__zona--izq').onclick = function(){ clearInterval(timer); foto(i - 1); };
+  el.querySelector('.trip__zona--der').onclick = function(){ clearInterval(timer); foto(i + 1); };
+  var habia = document.activeElement;
+  function cerrar(){ clearInterval(timer); document.removeEventListener('keydown', tecla); el.remove(); try { habia && habia.focus(); } catch(e){} }
+  function tecla(ev){ if (ev.key === 'Escape') cerrar(); }
+  document.addEventListener('keydown', tecla);
+  el.querySelectorAll('[data-cerrar]').forEach(function(b){ b.onclick = cerrar; });
+  wa.onclick = function(){ evento('bramador_pedro_whatsapp', {foto: PD_FOTOS[i][1]}); setTimeout(cerrar, 300); };
+  el.tabIndex = -1; el.focus({preventScroll: true});
+}
+
 function tripAlAbrir(){ setTimeout(function(){ if (tripDebeMostrar()) tripAbrir('app'); }, 1800); }
 
 var NOVEDADES = [
+  {v: '1.39', fecha: '11/12', cambios: ['Nuevo en Hoy: Fotografía de autor de Pedro Demarchi. Mirá sus fotos del mar y pedí la tuya por WhatsApp.']},
   {v: '1.38', fecha: '9/12', cambios: ['Nuevo en Hoy: cuántos riders usan Bramador, y un gracias a cada uno por confiar en estos datos.']},
   {v: '1.37', fecha: '5/12', cambios: ['Nuevo: Casa en Las Lomas de Miramar, para 8 a 10. Se alterna con Mar y campo: un día ves una y al otro la otra.']},
   {v: '1.36', fecha: '3/12', cambios: ['El río: el cartel de viento arriba de la cámara ahora muestra el viento medido en el Náutico (el mismo de abajo). Si no hay dato medido, dice que es pronóstico.']},
