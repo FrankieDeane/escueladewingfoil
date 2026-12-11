@@ -595,7 +595,7 @@ function vistaHoy(){ var t = turno;
         '<div class="hero__dir">del ' + rumbo(s.deg) + (rachado(s.kn, s.raf) ? ' · <span class="rachado">⚠ Rachado</span>' : '') + '</div>' +
         '<div class="hero__hasta">' + esc(linea) + '</div></div>' + brujula(s.deg, spot.arco, 112) + '</div></div></section>' +
       '<div id="rayosBox">' + rayosHtml(spot, ray) + '</div><div id="cambioBox"></div><div id="llegaBox"></div>' + rioAvisoHtml(rioEstado(r[5])) +
-      '<div id="patrocina" class="patrocina" hidden></div><div id="tripBox"></div><div id="fotoBox"></div>' +
+      '<div id="patrocina" class="patrocina" hidden></div><div id="tripBox"></div>' +
       '<div class="datos">' +
         '<a class="dato" href="#/spot/' + spot.id + '"><small>AGUA</small><b>' + (aguaT ? r0(aguaT.c) + '° · ' + traje(aguaT.c) : '—') + '</b></a>' +
         '<a class="dato" href="#/spot/' + spot.id + '"><small>MAREA</small><b>' + (sigMarea ? (sigMarea.alta ? '▲ ' : '▼ ') + hhmm(sigMarea.t) : '—') + '</b></a>' +
@@ -620,7 +620,7 @@ function vistaHoy(){ var t = turno;
     pintar(html);
     // El sponsor llega después que el viento: nunca demora el vistazo.
     pintarSponsors(spot.id, t);
-    tripTarjeta(); fotoTarjeta();
+    tripTarjeta();
     comunidadContar(t);
     compartirDatos = {spot: spot, s: s, linea: linea, medido: !!med};
     avisarAlertas(todo);
@@ -2561,15 +2561,21 @@ function tripTocoWa(cual, lugar){
   if (cual === 'm') { e.waM = Date.now(); guardar('trip', e); evento('bramador_miramar_whatsapp', {lugar: lugar}); }
   else { e.wa = Date.now(); guardar('trip', e); tripContar('whatsapp', lugar); }
 }
-// Cuál toca: se alterna; si ya consultó por una en los últimos 30 días, muestra la otra.
+// Cuál toca: rota casa Miramar → Mar y campo → fotos de Pedro (11/12); si ya consultó por un trip
+// en los últimos 30 días, ese se saltea.
 function tripToca(){
-  var e = tripEstado(), ahora = Date.now(), okO = ahora - e.wa >= MES, okM = ahora - e.waM >= MES;
-  if (okO && okM) return e.ult === 'm' ? 'o' : 'm';
-  return okM ? 'm' : okO ? 'o' : '';
+  var e = tripEstado(), ahora = Date.now(), orden = ['m', 'o', 'p'];
+  var ok = {m: ahora - e.waM >= MES, o: ahora - e.wa >= MES, p: true};
+  var k = orden.indexOf(e.ult);
+  for (var n = 1; n <= 3; n++) { var c = orden[(k + n + 3) % 3]; if (ok[c]) return c; }
+  return '';
 }
 function tripTarjeta(){
   var el = document.getElementById('tripBox'); if (!el) return;
   var e = tripEstado(), ahora = Date.now(), cual = e.ult || 'o';
+  if (cual === 'p') { el.innerHTML = '<button class="pd-ban" type="button"><span class="pd-ban__fs">' + PD_FOTOS.map(function(f){ return '<img src="' + PD_IMG + f[0] + '-600.jpg" alt="" loading="lazy">'; }).join('') + '</span>' +
+    '<span class="pd-ban__tx"><b>Fotografía de autor</b><small>Pedro Demarchi · el mar en tu pared</small></span><em>Ver</em></button>';
+    el.querySelector('button').onclick = function(){ fotoAbrir('tarjeta'); }; return; }
   if (cual === 'm' ? ahora - e.waM < MES : ahora - e.wa < MES) cual = cual === 'm' ? 'o' : 'm';
   if (cual === 'm' ? ahora - e.waM < MES : ahora - e.wa < MES) { el.innerHTML = ''; return; }
   el.innerHTML = cual === 'm'
@@ -2591,6 +2597,7 @@ function tripAbrir(origen, cual){
   if (document.querySelector('.trip')) return;
   cual = cual || tripToca() || 'o';
   var e = tripEstado(); e.dia = hoyISO(); e.visto = Date.now(); e.ult = cual; guardar('trip', e);
+  if (cual === 'p') { fotoAbrir(origen); return; }
   var lugar = origen === 'tarjeta' ? 'bramador_tarjeta' : 'bramador';
   if (cual === 'm') evento('bramador_miramar_vista', {lugar: lugar}); else tripContar('vista', lugar);
   var m = cual === 'm', base = m ? MIRA_IMG : TRIP_IMG, fotos = m ? MIRA_FOTOS : TRIP_FOTOS;
@@ -2650,19 +2657,13 @@ function tripAbrir(origen, cual){
 }
 // ─────────────────────── FOTOGRAFÍA DE AUTOR (Pedro Demarchi) ───────────────────────
 // 11/12 (Bramador 1.39), pedido por Francisco: promocionar la venta de fotos de Pedro Demarchi.
-// Tarjeta fija en Hoy; al tocarla abre las fotos estilo historia. WhatsApp de Pedro, con la foto elegida en el mensaje.
+// Entra en la rotación del pop-up diario (Miramar → Mar y campo → Pedro); al cerrarlo queda su tarjeta en Hoy. WhatsApp de Pedro, con la foto elegida en el mensaje.
 var PD_TEL = '5491123183320', PD_IMG = '/assets/img/trips/pedro/';
 var PD_FOTOS = [['acantilado', 'Acantilados y mar verde'], ['atardecer', 'Atardecer sobre los acantilados'], ['ola', 'La ola, en blanco y negro']];
 function pdWa(foto){ return 'https://wa.me/' + PD_TEL + '?text=' + encodeURIComponent(foto ? 'Hola Pedro, vi tus fotos en Bramador (Escuela de Wingfoil) y me interesa la foto “' + foto + '”.' : 'Hola Pedro, vi tus fotos en Bramador (Escuela de Wingfoil) y me interesa comprar una.'); }
-function fotoTarjeta(){
-  var el = document.getElementById('fotoBox'); if (!el) return;
-  el.innerHTML = '<button class="pd-ban" type="button"><span class="pd-ban__fs">' + PD_FOTOS.map(function(f){ return '<img src="' + PD_IMG + f[0] + '-600.jpg" alt="" loading="lazy">'; }).join('') + '</span>' +
-    '<span class="pd-ban__tx"><b>Fotografía de autor</b><small>Pedro Demarchi · el mar en tu pared</small></span><em>Ver</em></button>';
-  el.querySelector('button').onclick = fotoAbrir;
-}
-function fotoAbrir(){
+function fotoAbrir(origen){
   if (document.querySelector('.trip')) return;
-  evento('bramador_pedro_vista', {});
+  evento('bramador_pedro_vista', {lugar: origen === 'tarjeta' ? 'bramador_tarjeta' : 'bramador'});
   var i = 0, timer = null, el = document.createElement('div');
   el.className = 'trip trip--pd'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Fotografía de autor, Pedro Demarchi');
   el.innerHTML = '<div class="trip__st">' +
@@ -2688,7 +2689,7 @@ function fotoAbrir(){
   el.querySelector('.trip__zona--izq').onclick = function(){ clearInterval(timer); foto(i - 1); };
   el.querySelector('.trip__zona--der').onclick = function(){ clearInterval(timer); foto(i + 1); };
   var habia = document.activeElement;
-  function cerrar(){ clearInterval(timer); document.removeEventListener('keydown', tecla); el.remove(); try { habia && habia.focus(); } catch(e){} }
+  function cerrar(){ clearInterval(timer); document.removeEventListener('keydown', tecla); el.remove(); tripTarjeta(); try { habia && habia.focus(); } catch(e){} }
   function tecla(ev){ if (ev.key === 'Escape') cerrar(); }
   document.addEventListener('keydown', tecla);
   el.querySelectorAll('[data-cerrar]').forEach(function(b){ b.onclick = cerrar; });
@@ -2699,7 +2700,7 @@ function fotoAbrir(){
 function tripAlAbrir(){ setTimeout(function(){ if (tripDebeMostrar()) tripAbrir('app'); }, 1800); }
 
 var NOVEDADES = [
-  {v: '1.39', fecha: '11/12', cambios: ['Nuevo en Hoy: Fotografía de autor de Pedro Demarchi. Mirá sus fotos del mar y pedí la tuya por WhatsApp.']},
+  {v: '1.39', fecha: '11/12', cambios: ['Nuevo: Fotografía de autor de Pedro Demarchi. Se suma a las escapadas que ves al abrir la app: mirá sus fotos del mar y pedí la tuya por WhatsApp.']},
   {v: '1.38', fecha: '9/12', cambios: ['Nuevo en Hoy: cuántos riders usan Bramador, y un gracias a cada uno por confiar en estos datos.']},
   {v: '1.37', fecha: '5/12', cambios: ['Nuevo: Casa en Las Lomas de Miramar, para 8 a 10. Se alterna con Mar y campo: un día ves una y al otro la otra.']},
   {v: '1.36', fecha: '3/12', cambios: ['El río: el cartel de viento arriba de la cámara ahora muestra el viento medido en el Náutico (el mismo de abajo). Si no hay dato medido, dice que es pronóstico.']},

@@ -96,7 +96,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   (function(){
     var P={'':'inicio',aprender:'aprender',spots:'spots',instructores:'instructores',equipos:'equipos','venta-de-wingfoil':'equipos',herramientas:'equipos',articulos:'articulos',trips:'trips'};
     var r=location.pathname.replace(/^\/+|\/+$/g,'').replace(/(^|\/)index\.html$/,'');
+    var t=r==='trips/miramar'||(r==='trips'&&location.hash==='#trip-miramar')?'m':'c';
+    if(r==='trips/miramar'||r==='trips/chapadmalal') r='trips';
     document.documentElement.setAttribute('data-page',P[r]||'inicio');
+    document.documentElement.setAttribute('data-trip',t);
     try{if(localStorage.getItem('wf-tema')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}
   })();
   </script>
@@ -4248,7 +4251,59 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- ============================================================ DISCLAIMER ============================================================ -->
 <!-- Comunidad: tira de fotos en todas las páginas -->
 <!-- ============================================================ TRIPS (Escuela de Wingfoil × La Olita) ============================================================ -->
-<section class="nx-intro nx-intro--foto tr-intro" data-pg="trips" id="pagina-trips">
+<!-- TT:TABS -->
+<style>
+.tt{padding:calc(var(--tt-hh,74px) + 12px) 0 12px;background:var(--bg)}
+.tt__in{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px}
+.tt__crumb{align-self:center;font:800 15px 'DM Sans',sans-serif;color:var(--text-muted);margin-right:2px}
+.tt__crumb b{color:var(--text)}
+.tt__tab{flex:1 1 230px;display:flex;align-items:center;gap:12px;min-height:72px;padding:8px 16px 8px 8px;border-radius:20px;border:2px solid var(--border);background:var(--surface);color:var(--text);text-decoration:none;transition:border-color .2s,background .2s,transform .2s}
+.tt__tab img{width:76px;height:56px;border-radius:14px;object-fit:cover;flex-shrink:0}
+.tt__tab b{display:block;font:700 22px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.01em}
+.tt__tab small{display:block;margin-top:4px;font-weight:700;font-size:14px;color:var(--text-muted)}
+.tt__tab:hover{transform:translateY(-2px)}
+html:not([data-trip="m"]) .tt__tab--c{border-color:#2350B8;background:#2350B8;color:#fff}
+html[data-trip="m"] .tt__tab--m{border-color:#1E5B3A;background:#1E5B3A;color:#fff}
+html:not([data-trip="m"]) .tt__tab--c small,html[data-trip="m"] .tt__tab--m small{color:rgba(255,255,255,.85)}
+.tt__pd{flex:0 1 auto;display:flex;align-items:center;gap:10px;min-height:72px;padding:8px 18px 8px 8px;border-radius:20px;border:2px solid #E8B04A;background:#0E1418;color:#F2EEE4;font:800 15px/1.15 'DM Sans',sans-serif;text-align:left;cursor:pointer}
+.tt__pd img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #E8B04A}
+.tt__pd small{display:block;color:#E8B04A;font-size:13px}
+.tt + .tr-intro{padding-top:40px}
+html[data-trip="m"] [data-trip-of="c"],html:not([data-trip="m"]) [data-trip-of="m"]{display:none!important}
+html[data-trip="m"] .mi-sec{padding-top:12px}
+.mi-ir{color:#9BE7B5;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){
+  .tt{padding-top:calc(var(--tt-hh,64px) + 8px)}
+  .tt__in{gap:6px}
+  .tt__crumb{flex-basis:100%;font-size:13px}
+  .tt__tab{flex:1 1 0;min-width:0;flex-direction:column;align-items:stretch;gap:6px;padding:6px;border-radius:16px;min-height:0}
+  .tt__tab img{width:100%;height:64px;border-radius:11px}
+  .tt__tab b{font-size:18px}.tt__tab small{font-size:12px;margin-top:2px}
+  .tt__tab span{padding:0 4px 2px}
+  .tt__pd{flex-basis:100%;min-height:52px;padding:6px 14px 6px 6px}
+  .tt__pd img{width:40px;height:40px}
+}
+</style>
+<nav class="tt" data-pg="trips" aria-label="Elegí el trip">
+  <div class="nx-wrap tt__in">
+    <span class="tt__crumb"><b>Trips</b> › elegí tu escapada</span>
+    <a class="tt__tab tt__tab--c" href="/trips/chapadmalal" data-t="c"><img src="/assets/img/trips/aerea-800.jpg" alt="" loading="lazy"/><span><b>Chapadmalal</b><small>La Olita · 2 a 4</small></span></a>
+    <a class="tt__tab tt__tab--m" href="/trips/miramar" data-t="m"><img src="/assets/img/trips/miramar/aerea.jpg" alt="" loading="lazy"/><span><b>Miramar</b><small>Las Lomas · 8 a 10</small></span></a>
+    <button class="tt__pd" type="button" id="ttPedro"><img src="/assets/img/trips/pedro/pedro.jpg" alt="" loading="lazy"/><span>Llevate el mar a casa<small>Fotos de Pedro Demarchi 📸</small></span></button>
+  </div>
+</nav>
+<script>
+(function(){
+  function hh(){ var h=document.getElementById('header'); if(h) document.documentElement.style.setProperty('--tt-hh',Math.round(h.getBoundingClientRect().bottom)+'px'); }
+  hh(); window.addEventListener('resize',hh); window.addEventListener('load',hh);
+  function marcar(){ var t=document.documentElement.getAttribute('data-trip')==='m'?'m':'c';
+    document.querySelectorAll('.tt__tab').forEach(function(a){ if(a.getAttribute('data-t')===t) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); }); }
+  document.addEventListener('wftrip',marcar); marcar();
+  document.getElementById('ttPedro').addEventListener('click',function(){ if(window.wfTripPop) wfTripPop('p','pestana'); });
+})();
+</script>
+<!-- /TT:TABS -->
+<section class="nx-intro nx-intro--foto tr-intro" data-pg="trips" data-trip-of="c" id="pagina-trips">
   <img class="nx-intro__bg" src="/assets/img/trips/hero.jpg" alt="" fetchpriority="high"/>
   <div class="tr-story" aria-hidden="true"><img src="/assets/img/trips/m-acantilado.jpg" alt="" loading="lazy"/><img src="/assets/img/trips/m-galeria.jpg" alt="" loading="lazy"/><img src="/assets/img/trips/fogon-xl.jpg" alt="" loading="lazy"/><div class="tr-story__bars"><i></i><i></i><i></i><i></i></div><span class="tr-story__cap">Olas en Chapadmalal</span></div>
   <div class="nx-wrap nx-intro__grid">
@@ -4267,22 +4322,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </section>
 
-<!-- MI:SEL -->
-<section class="mi-sel" data-pg="trips" id="trip-elegi">
-  <div class="nx-wrap">
-    <div class="mi-sel__head"><div><span class="nx-m">Dos trips esta temporada</span><h2 class="nx-d">Elegí tu escapada.</h2></div></div>
-    <div class="mi-sel__cards">
-      <a class="mi-card mi-card--o" href="#trip-chapadmalal"><img src="/assets/img/trips/aerea-800.jpg" alt="Vista aérea de La Olita, Chapadmalal" loading="lazy"/><span><small>Trip 1 · Chapadmalal</small><b>Mar y campo con La Olita</b><em>Cabañas para 2 a 4 · 3 cuadras del mar</em></span></a>
-      <a class="mi-card mi-card--m" href="#trip-miramar"><img src="/assets/img/trips/miramar/aerea.jpg" alt="La casa de Las Lomas de Miramar desde el aire" loading="lazy"/><span><small>Trip 2 · Miramar</small><b>Casa en Las Lomas de Miramar</b><em>Para 8 a 10 · parque de 3000 m²</em></span></a>
-    </div>
-    <div class="mi-cuantos">
-      <div><h3>¿Cuántos van?</h3><label for="miN">Somos <output id="miNo">6</output></label><input id="miN" type="range" min="2" max="10" value="6" aria-label="Cantidad de personas"/></div>
-      <div class="mi-rec" id="miRec" aria-live="polite"></div>
-    </div>
-  </div>
-</section>
-<!-- /MI:SEL -->
-<section class="tr-dest tr-verano" data-pg="trips" id="trip-chapadmalal">
+<section class="tr-dest tr-verano" data-pg="trips" data-trip-of="c" id="trip-chapadmalal">
   <div class="tr-band tr-band--top" aria-hidden="true"><svg viewBox="0 0 1200 96" preserveAspectRatio="none"><g class="tr-band__g"><path d="M0,10 Q50.0,1 100.0,10 T200,10 T300,10 T400,10 T500,10 T600,10 T700,10 T800,10 T900,10 T1000,10 T1100,10 T1200,10 T1300,10 T1400,10 T1500,10 T1600,10 T1700,10 T1800,10 T1900,10 T2000,10 T2100,10 T2200,10 T2300,10 T2400,10"/><path d="M0,23 Q50.0,14 100.0,23 T200,23 T300,23 T400,23 T500,23 T600,23 T700,23 T800,23 T900,23 T1000,23 T1100,23 T1200,23 T1300,23 T1400,23 T1500,23 T1600,23 T1700,23 T1800,23 T1900,23 T2000,23 T2100,23 T2200,23 T2300,23 T2400,23"/><path d="M0,36 Q50.0,27 100.0,36 T200,36 T300,36 T400,36 T500,36 T600,36 T700,36 T800,36 T900,36 T1000,36 T1100,36 T1200,36 T1300,36 T1400,36 T1500,36 T1600,36 T1700,36 T1800,36 T1900,36 T2000,36 T2100,36 T2200,36 T2300,36 T2400,36"/><path d="M0,49 Q50.0,40 100.0,49 T200,49 T300,49 T400,49 T500,49 T600,49 T700,49 T800,49 T900,49 T1000,49 T1100,49 T1200,49 T1300,49 T1400,49 T1500,49 T1600,49 T1700,49 T1800,49 T1900,49 T2000,49 T2100,49 T2200,49 T2300,49 T2400,49"/><path d="M0,62 Q50.0,53 100.0,62 T200,62 T300,62 T400,62 T500,62 T600,62 T700,62 T800,62 T900,62 T1000,62 T1100,62 T1200,62 T1300,62 T1400,62 T1500,62 T1600,62 T1700,62 T1800,62 T1900,62 T2000,62 T2100,62 T2200,62 T2300,62 T2400,62"/><path d="M0,75 Q50.0,66 100.0,75 T200,75 T300,75 T400,75 T500,75 T600,75 T700,75 T800,75 T900,75 T1000,75 T1100,75 T1200,75 T1300,75 T1400,75 T1500,75 T1600,75 T1700,75 T1800,75 T1900,75 T2000,75 T2100,75 T2200,75 T2300,75 T2400,75"/></g></svg></div>
   <div class="nx-wrap">
     <header class="tr-head tr-head--sol"><svg class="tr-sol" viewBox="0 0 120 120" aria-hidden="true"><g class="tr-sol__rayos"><rect x="57" y="4" width="6" height="16" rx="3" transform="rotate(0 60 60)"/><rect x="57" y="4" width="6" height="16" rx="3" transform="rotate(30 60 60)"/><rect x="57" y="4" width="6" height="16" rx="3" transform="rotate(60 60 60)"/><rect x="57" y="4" width="6" height="16" rx="3" transform="rotate(90 60 60)"/><rect x="57" y="4" width="6" height="16" rx="3" transform="rotate(120 60 60)"/><rect x="57" y="4" width="6" height="16" rx="3" transform="rotate(150 60 60)"/><rect x="57" y="4" width="6" height="16" rx="3" transform="rotate(180 60 60)"/><rect x="57" y="4" width="6" height="16" rx="3" transform="rotate(210 60 60)"/><rect x="57" y="4" width="6" height="16" rx="3" transform="rotate(240 60 60)"/><rect x="57" y="4" width="6" height="16" rx="3" transform="rotate(270 60 60)"/><rect x="57" y="4" width="6" height="16" rx="3" transform="rotate(300 60 60)"/><rect x="57" y="4" width="6" height="16" rx="3" transform="rotate(330 60 60)"/></g><circle cx="60" cy="60" r="30"/></svg><span class="nx-m">En el agua · Chapadmalal · Verano 26/27</span><h2 class="nx-d">Cuatro deportes,<br/>un mar.</h2><p>Clases personalizadas o grupales, para arrancar de cero o subir de nivel.</p></header>
@@ -4294,7 +4334,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </section>
 
-<section class="tr-dest tr-dest--olita" data-pg="trips" id="trip-olita">
+<section class="tr-dest tr-dest--olita" data-pg="trips" data-trip-of="c" id="trip-olita">
   <div class="nx-wrap">
     <div class="tr-casa">
       <div class="tr-casa__txt">
@@ -4314,14 +4354,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="tr-band tr-band--bot" aria-hidden="true"><svg viewBox="0 0 1200 96" preserveAspectRatio="none"><g class="tr-band__g"><path d="M0,10 Q50.0,1 100.0,10 T200,10 T300,10 T400,10 T500,10 T600,10 T700,10 T800,10 T900,10 T1000,10 T1100,10 T1200,10 T1300,10 T1400,10 T1500,10 T1600,10 T1700,10 T1800,10 T1900,10 T2000,10 T2100,10 T2200,10 T2300,10 T2400,10"/><path d="M0,23 Q50.0,14 100.0,23 T200,23 T300,23 T400,23 T500,23 T600,23 T700,23 T800,23 T900,23 T1000,23 T1100,23 T1200,23 T1300,23 T1400,23 T1500,23 T1600,23 T1700,23 T1800,23 T1900,23 T2000,23 T2100,23 T2200,23 T2300,23 T2400,23"/><path d="M0,36 Q50.0,27 100.0,36 T200,36 T300,36 T400,36 T500,36 T600,36 T700,36 T800,36 T900,36 T1000,36 T1100,36 T1200,36 T1300,36 T1400,36 T1500,36 T1600,36 T1700,36 T1800,36 T1900,36 T2000,36 T2100,36 T2200,36 T2300,36 T2400,36"/><path d="M0,49 Q50.0,40 100.0,49 T200,49 T300,49 T400,49 T500,49 T600,49 T700,49 T800,49 T900,49 T1000,49 T1100,49 T1200,49 T1300,49 T1400,49 T1500,49 T1600,49 T1700,49 T1800,49 T1900,49 T2000,49 T2100,49 T2200,49 T2300,49 T2400,49"/><path d="M0,62 Q50.0,53 100.0,62 T200,62 T300,62 T400,62 T500,62 T600,62 T700,62 T800,62 T900,62 T1000,62 T1100,62 T1200,62 T1300,62 T1400,62 T1500,62 T1600,62 T1700,62 T1800,62 T1900,62 T2000,62 T2100,62 T2200,62 T2300,62 T2400,62"/></g></svg></div>
 </section>
 
-<section class="tr-dest tr-dest--resenas" data-pg="trips" id="trip-resenas">
+<section class="tr-dest tr-dest--resenas" data-pg="trips" data-trip-of="c" id="trip-resenas">
   <div class="nx-wrap">
     <header class="tr-head tr-head--row"><div><span class="nx-m">Reseñas en Google</span><h2 class="nx-d">Lo que dicen los que fueron.</h2></div><a class="tr-link" href="https://www.google.com/maps/place/LA+OLITA+Posada+de+mar/@-38.1796322,-57.6615752,632m/data=!3m1!1e3!4m11!3m10!1s0x95851d005e55f629:0x7ef57c0cf53fd628!5m2!4m1!1i2!8m2!3d-38.1795958!4d-57.6615695!9m1!1b1!16s%2Fg%2F11vyw7xq2v" target="_blank" rel="noopener">Ver todas en Google ↗</a></header>
     <div class="tr-revs"><figure class="tr-rev"><div class="tr-rev__st" aria-label="5 de 5 estrellas"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="m10 1.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.8l-5.2 2.8 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="m10 1.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.8l-5.2 2.8 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="m10 1.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.8l-5.2 2.8 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="m10 1.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.8l-5.2 2.8 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="m10 1.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.8l-5.2 2.8 1-5.8L1.5 7.7l5.9-.8z"/></svg></div><blockquote>“Está bárbaro para grupos. Los dueños viven al lado, súper amables. Espectacular para grupos de jóvenes.”</blockquote><figcaption><i aria-hidden="true">VR</i><span><b>Victoria Richards</b><small>Google · hace 2 meses</small></span></figcaption></figure><figure class="tr-rev"><div class="tr-rev__st" aria-label="5 de 5 estrellas"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="m10 1.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.8l-5.2 2.8 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="m10 1.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.8l-5.2 2.8 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="m10 1.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.8l-5.2 2.8 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="m10 1.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.8l-5.2 2.8 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="m10 1.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.8l-5.2 2.8 1-5.8L1.5 7.7l5.9-.8z"/></svg></div><blockquote>“Muy lindo el lugar, cerca de la playa, las cabañas son muy cómodas y tienen mucha onda. ¡Ideal para venir a surfear con amigos!”</blockquote><figcaption><i aria-hidden="true">MC</i><span><b>Mateo Cecchi</b><small>Google · hace 1 mes</small></span></figcaption></figure><figure class="tr-rev"><div class="tr-rev__st" aria-label="5 de 5 estrellas"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="m10 1.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.8l-5.2 2.8 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="m10 1.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.8l-5.2 2.8 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="m10 1.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.8l-5.2 2.8 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="m10 1.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.8l-5.2 2.8 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="m10 1.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.8l-5.2 2.8 1-5.8L1.5 7.7l5.9-.8z"/></svg></div><blockquote>“¡Es un mil! Ambiente cálido y súper funcional. El lugar es bellísimo y la atención de Panchi y Tincho, de lo más personalizada. ¡No dejen de ir! Nos volvimos felices.”</blockquote><figcaption><i aria-hidden="true">RP</i><span><b>Rosario Puente Garat</b><small>Google · hace 2 años</small></span></figcaption></figure><figure class="tr-rev"><div class="tr-rev__st" aria-label="5 de 5 estrellas"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="m10 1.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.8l-5.2 2.8 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="m10 1.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.8l-5.2 2.8 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="m10 1.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.8l-5.2 2.8 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="m10 1.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.8l-5.2 2.8 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="m10 1.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.8l-5.2 2.8 1-5.8L1.5 7.7l5.9-.8z"/></svg></div><blockquote>“Un lugar con mucha calidez humana y una paz difícil de encontrar. Ideal para descansar.”</blockquote><figcaption><i aria-hidden="true">TS</i><span><b>Tomás Saguier</b><small>Google · hace 8 meses</small></span></figcaption></figure><figure class="tr-rev"><div class="tr-rev__st" aria-label="5 de 5 estrellas"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="m10 1.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.8l-5.2 2.8 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="m10 1.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.8l-5.2 2.8 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="m10 1.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.8l-5.2 2.8 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="m10 1.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.8l-5.2 2.8 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="m10 1.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.8l-5.2 2.8 1-5.8L1.5 7.7l5.9-.8z"/></svg></div><blockquote>“Hermosa posada. El trato inmejorable. ¡Gracias Tincho!”</blockquote><figcaption><i aria-hidden="true">CB</i><span><b>Cristian Busamia</b><small>Google · hace 3 semanas</small></span></figcaption></figure></div>
   </div>
 </section>
 
-<section class="tr-dest" data-pg="trips" id="trip-mapa">
+<section class="tr-dest" data-pg="trips" data-trip-of="c" id="trip-mapa">
   <div class="nx-wrap">
     <div class="tr-mapa">
       <div class="tr-mapa__txt tr-mapa__card"><span class="nx-m">Cómo llegar</span><h2 class="nx-d">La Olita, Chapadmalal.</h2><p>Posada de mar a 3 cuadras de Playa Cruz del Sur, en la costa atlántica bonaerense.</p><a class="nx-btn nx-btn--line nx-btn--sm" href="https://www.google.com/maps/place/LA+OLITA+Posada+de+mar/@-38.1796322,-57.6615752,632m/data=!3m1!1e3!4m11!3m10!1s0x95851d005e55f629:0x7ef57c0cf53fd628!5m2!4m1!1i2!8m2!3d-38.1795958!4d-57.6615695!9m1!1b1!16s%2Fg%2F11vyw7xq2v" data-ga="trip_mapa" data-lugar="mapa" target="_blank" rel="noopener">Abrir en Google Maps ↗</a></div>
@@ -4331,7 +4371,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </section>
 <!-- MI:SEC -->
-<section class="tr-dest mi-sec" data-pg="trips" id="trip-miramar">
+<section class="tr-dest mi-sec" data-pg="trips" data-trip-of="m" id="trip-miramar">
   <div class="nx-wrap">
     <header class="mi-head"><div><span class="nx-m">Trip 2 · Miramar · Alquiler temporario</span><h2 class="nx-d">Casa en Las Lomas de Miramar.</h2><p>Casa a estrenar en el campo, para 8 a 10 personas, con parque de 3000 m² alambrado.</p></div><a class="mi-wa" href="https://wa.me/5492235428546?text=Hola%20Vicky%2C%20vi%20esta%20casa%20en%20escueladewingfoil.com.ar%20y%20estoy%20interesado." target="_blank" rel="noopener" data-gam="miramar_whatsapp" data-lugar="portada"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg><span>WhatsApp a Vicky<small>223 542-8546</small></span></a></header>
     <div class="mi-grid">
@@ -4357,13 +4397,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     sec.querySelectorAll('.mi-fil button').forEach(function(x){ x.setAttribute('aria-pressed',x===b?'true':'false'); });
     sec.querySelectorAll('.mi-mos .tr-ph').forEach(function(p){ p.classList.toggle('off',f!=='all'&&p.getAttribute('data-t')!==f); }); }); });
   // ¿Cuántos van? 2-4 → La Olita, 5-10 → la casa de Miramar
-  var r=document.getElementById('miN'), o=document.getElementById('miNo'), rec=document.getElementById('miRec');
+  var r, o, rec;
   var WAI='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg>';
-  function pinta(){ var n=+r.value; o.textContent=n;
-    if(n<=4) rec.innerHTML='<p><b>Para '+n+' te conviene una cabaña en La Olita</b>, a 3 cuadras de la playa en Chapadmalal.</p><a class="mi-wa" href="'+OWA+'" target="_blank" rel="noopener" data-ga="trip_whatsapp" data-lugar="portada">'+WAI+'Consultar a La Olita</a>';
-    else rec.innerHTML='<p><b>Entran los '+n+' en la casa de Miramar</b>: 4 dormitorios, 3 baños y parque de 3000 m².</p><a class="mi-wa" href="'+VWA+encodeURIComponent(' Somos '+n+'.')+'" target="_blank" rel="noopener" data-gam="miramar_whatsapp" data-lugar="cuantos">'+WAI+'<span>Escribile a Vicky: somos '+n+'<small>223 542-8546</small></span></a>';
+  function pinta(){ if(!r) return; var n=+r.value, t=document.documentElement.getAttribute('data-trip')==='m'?'m':'c'; o.textContent=n;
+    if(n<=4) rec.innerHTML='<p><b>Para '+n+' te conviene una cabaña en La Olita</b>, a 3 cuadras de la playa en Chapadmalal.</p><a class="mi-wa" href="'+OWA+'" target="_blank" rel="noopener" data-ga="trip_whatsapp" data-lugar="portada">'+WAI+'Consultar a La Olita</a>'+(t==='m'?'<a class="mi-ir" href="/trips/chapadmalal">Ver las cabañas en Chapadmalal →</a>':'');
+    else rec.innerHTML='<p><b>Entran los '+n+' en la casa de Miramar</b>: 4 dormitorios, 3 baños y parque de 3000 m².</p><a class="mi-wa" href="'+VWA+encodeURIComponent(' Somos '+n+'.')+'" target="_blank" rel="noopener" data-gam="miramar_whatsapp" data-lugar="cuantos">'+WAI+'<span>Escribile a Vicky: somos '+n+'<small>223 542-8546</small></span></a>'+(t==='c'?'<a class="mi-ir" href="/trips/miramar">Ver la casa en Miramar →</a>':'');
   }
-  r.addEventListener('input',pinta); pinta();
+  function cuantos(){ r=document.getElementById('miN'); o=document.getElementById('miNo'); rec=document.getElementById('miRec'); if(!r) return; r.addEventListener('input',pinta); pinta(); }
+  document.addEventListener('wftrip',pinta);
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',cuantos); else cuantos();
   // el botón flotante de WhatsApp le escribe a Vicky mientras mirás la casa
   function flota(){ var fl=document.querySelector('.tr-flota__btn');
   if(fl&&'IntersectionObserver' in window){
@@ -4378,44 +4420,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 })();
 </script>
 <!-- /MI:SEC -->
-<!-- PD:SEC -->
-<style>
-.pd-sec{background:#0E1418;color:#F2EEE4;padding:clamp(40px,5vw,72px) 0}
-.pd-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:clamp(18px,3vw,40px);align-items:center}
-.pd-by{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.pd-by img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #E8B04A}
-.pd-by b{display:block;font:700 19px/1.1 'Bricolage Grotesque',sans-serif}
-.pd-by small{color:#A9B8BC;font-size:14px}
-.pd-sec .nx-m{color:#E8B04A}
-.pd-sec h2{margin:8px 0 12px;font-size:clamp(36px,4.6vw,60px);line-height:.95;color:#F2EEE4}
-.pd-lead{margin:0 0 16px;color:#C9D3D6;font-size:17px;max-width:46ch}
-.pd-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
-.pd-chips span,.pd-chips a{border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#F2EEE4;text-decoration:none}
-.pd-chips a:hover{background:#F2EEE4;color:#0E1418}
-.pd-wa{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:8px 22px;border-radius:16px;background:#25D366;color:#06240F;font-weight:900;font-size:17px;line-height:1.1;text-decoration:none}
-.pd-wa:hover{background:#1EBE5A}.pd-wa svg{width:24px;height:24px;flex-shrink:0}.pd-wa small{display:block;font-weight:800;font-size:13px;opacity:.85}
-.tr-gal.pd-fotos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:none;grid-auto-rows:auto;gap:10px;margin:0}
-.pd-f{margin:0;display:grid;gap:8px}
-.pd-f .tr-ph{aspect-ratio:2/3;height:auto;border-radius:16px}
-.pd-f figcaption{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:#C9D3D6;line-height:1.2}
-.pd-f figcaption a{flex-shrink:0;color:#0E1418;background:#E8B04A;border-radius:999px;padding:6px 12px;font-weight:800;font-size:13px;text-decoration:none}
-@media(max-width:760px){.pd-grid{grid-template-columns:1fr}.tr-gal.pd-fotos{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.pd-f .tr-ph{border-radius:10px}.pd-f figcaption{flex-direction:column;align-items:stretch;text-align:center;font-size:12px}.pd-f figcaption span{display:none}.pd-f figcaption a{padding:7px 4px}}
-</style>
-<section class="pd-sec" data-pg="trips" id="trip-fotos">
-  <div class="nx-wrap pd-grid">
-    <div>
-      <div class="pd-by"><img src="/assets/img/trips/pedro/pedro.jpg" alt="Pedro Demarchi" loading="lazy"/><span><b>Pedro Demarchi</b><small>Fotografía de autor · Fine Art</small></span></div>
-      <span class="nx-m">Fotografía de autor 📸</span>
-      <h2 class="nx-d">Llevate el mar a casa.</h2>
-      <p class="pd-lead">Pedro persigue la luz en los acantilados y las olas de nuestra costa. Cada foto es una copia fine art para colgar en tu casa, tu escuela o tu local. Elegí la tuya y escribile directo.</p>
-      <div class="pd-chips"><span>Fine Art Photography</span><span>Gauchito Gil follower ❤️‍🔥🚩</span><a href="https://www.instagram.com/pedroart.photo/" target="_blank" rel="noopener">@pedroart.photo</a><a href="https://www.instagram.com/pitartstore/" target="_blank" rel="noopener">Tienda: @pitartstore</a></div>
-      <a class="pd-wa" href="https://wa.me/5491123183320?text=Hola%20Pedro%2C%20vi%20tus%20fotos%20en%20escueladewingfoil.com.ar%20y%20me%20interesa%20comprar%20una." target="_blank" rel="noopener" data-gap="principal"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg><span>Comprá una foto por WhatsApp<small>+54 9 11 2318-3320</small></span></a>
+<!-- MI:SEL -->
+<section class="mi-sel" data-pg="trips" id="trip-elegi">
+  <div class="nx-wrap">
+    <div class="mi-cuantos">
+      <div><h3>¿Cuántos van?</h3><label for="miN">Somos <output id="miNo">6</output></label><input id="miN" type="range" min="2" max="10" value="6" aria-label="Cantidad de personas"/></div>
+      <div class="mi-rec" id="miRec" aria-live="polite"></div>
     </div>
-    <div class="tr-gal pd-fotos"><figure class="pd-f"><button type="button" class="tr-ph" data-full="/assets/img/trips/pedro/acantilado-xl.jpg" aria-label="Ver foto grande: Acantilados y mar verde"><img src="/assets/img/trips/pedro/acantilado-600.jpg" alt="Acantilados y mar verde" loading="lazy"/></button><figcaption><span>Acantilados y mar verde</span><a href="https://wa.me/5491123183320?text=Hola%20Pedro%2C%20vi%20tus%20fotos%20en%20escueladewingfoil.com.ar%20y%20me%20interesa%20la%20foto%20%E2%80%9CAcantilados%20y%20mar%20verde%E2%80%9D." target="_blank" rel="noopener" data-gap="foto">Pedir esta</a></figcaption></figure><figure class="pd-f"><button type="button" class="tr-ph" data-full="/assets/img/trips/pedro/atardecer-xl.jpg" aria-label="Ver foto grande: Atardecer sobre los acantilados"><img src="/assets/img/trips/pedro/atardecer-600.jpg" alt="Atardecer sobre los acantilados" loading="lazy"/></button><figcaption><span>Atardecer sobre los acantilados</span><a href="https://wa.me/5491123183320?text=Hola%20Pedro%2C%20vi%20tus%20fotos%20en%20escueladewingfoil.com.ar%20y%20me%20interesa%20la%20foto%20%E2%80%9CAtardecer%20sobre%20los%20acantilados%E2%80%9D." target="_blank" rel="noopener" data-gap="foto">Pedir esta</a></figcaption></figure><figure class="pd-f"><button type="button" class="tr-ph" data-full="/assets/img/trips/pedro/ola-xl.jpg" aria-label="Ver foto grande: La ola, en blanco y negro"><img src="/assets/img/trips/pedro/ola-600.jpg" alt="La ola, en blanco y negro" loading="lazy"/></button><figcaption><span>La ola, en blanco y negro</span><a href="https://wa.me/5491123183320?text=Hola%20Pedro%2C%20vi%20tus%20fotos%20en%20escueladewingfoil.com.ar%20y%20me%20interesa%20la%20foto%20%E2%80%9CLa%20ola%2C%20en%20blanco%20y%20negro%E2%80%9D." target="_blank" rel="noopener" data-gap="foto">Pedir esta</a></figcaption></figure></div>
   </div>
 </section>
-<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-gap]');if(!a)return;try{if(typeof gtag==='function')gtag('event','pedro_whatsapp',{lugar:a.getAttribute('data-gap'),transport_type:'beacon'})}catch(x){}});</script>
-<!-- /PD:SEC -->
+<!-- /MI:SEL -->
 <div class="tr-flota" data-pg="trips"><span class="tr-flota__globo" aria-hidden="true">¿Precios y fechas? Escribinos 👋</span><a class="tr-flota__btn" href="https://wa.me/5491138101625?text=Hola%20La%20Olita%2C%20vengo%20de%20la%20web%20Escuela%20de%20Wingfoil.%20Estoy%20interesado%20en%20el%20trip%20a%20Chapadmalal%20y%20me%20gustar%C3%ADa%20saber%20m%C3%A1s%20sobre%20precios%2C%20fechas%20y%20actividades.%20%C2%BFMe%20podr%C3%ADan%20pasar%20un%20resumen%3F" target="_blank" rel="noopener" data-ga="trip_whatsapp" data-lugar="flotante" aria-label="Consultar el trip por WhatsApp"><span class="tr-flota__ico"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg><i aria-hidden="true">1</i></span><span class="tr-flota__txt"><b>Consultá el trip</b><small>Precios y fechas por WhatsApp</small></span></a><span class="tr-flota__agua" aria-hidden="true"></span></div>
 <div class="tr-lb" id="trLb" hidden role="dialog" aria-modal="true" aria-label="Foto ampliada"><button type="button" class="tr-lb__x" aria-label="Cerrar">×</button><button type="button" class="tr-lb__nav tr-lb__prev" aria-label="Foto anterior">‹</button><img alt=""/><button type="button" class="tr-lb__nav tr-lb__next" aria-label="Foto siguiente">›</button><p class="tr-lb__pie"></p></div>
 <script>
@@ -8212,6 +8226,14 @@ if(/^\/venta-de-wingfoil\/?$/.test(location.pathname)){window.addEventListener('
     articulos:    { url:'/articulos',    t:'Artículos y guías de wingfoil | Escuela de Wingfoil', d:'28 artículos de wingfoil en español: cómo empezar, técnica, viento, equipo, seguridad y los mejores spots de Argentina y Brasil.' },
     trips:        { url:'/trips',        t:'Trips de wingfoil, kite y surf en Chapadmalal | Escuela de Wingfoil', d:'Viví Chapadmalal con Escuela de Wingfoil y La Olita: clases de wingfoil, kitesurf, surf y surf foil con gomón de apoyo, y estadía entre el mar y el campo. De diciembre a abril.' },
   };
+  // Trips tiene dos partes: /trips/chapadmalal y /trips/miramar (html[data-trip] = c | m)
+  var TRIP = {
+    c: { url:'/trips/chapadmalal', t:'Trip a Chapadmalal: wingfoil, kite y surf con La Olita | Escuela de Wingfoil', d:PAG.trips.d },
+    m: { url:'/trips/miramar', t:'Casa en Las Lomas de Miramar para 8 a 10 personas | Trips | Escuela de Wingfoil', d:'Alquiler temporario en Barrio Las Lomas de Miramar: casa a estrenar para 8 a 10 personas, 4 dormitorios, 3 baños, parque de 3000 m², parrilla y Starlink. Escribile a Vicky por WhatsApp.' }
+  };
+  function tripDe(ruta){ if(ruta === '/trips/miramar') return 'm'; if(ruta === '/trips' || ruta === '/trips/chapadmalal') return 'c'; return null; }
+  function tripActual(){ return root.getAttribute('data-trip') === 'm' ? 'm' : 'c'; }
+  function tripDeEl(el){ var s = el && el.closest ? el.closest('[data-trip-of]') : null; return s ? s.getAttribute('data-trip-of') : null; }
   var desc = document.querySelector('meta[name="description"]');
   var canon = document.querySelector('link[rel="canonical"]');
   var ogUrl = document.querySelector('meta[property="og:url"]');
@@ -8232,12 +8254,13 @@ if(/^\/venta-de-wingfoil\/?$/.test(location.pathname)){window.addEventListener('
   }
   function aplicar(p){
     root.setAttribute('data-page', p);
-    var info = PAG[p] || PAG.inicio;
+    var info = p === 'trips' ? TRIP[tripActual()] : (PAG[p] || PAG.inicio);
     document.title = info.t;
     if(desc && info.d) desc.setAttribute('content', info.d);
     if(canon) canon.setAttribute('href', BASE + info.url);
     if(ogUrl) ogUrl.setAttribute('content', BASE + info.url);
     marcarMenu(p);
+    if(p === 'trips'){ try{ document.dispatchEvent(new CustomEvent('wftrip', { detail: tripActual() })); }catch(e){} }
     // mapas, carruseles y gráficos que se armaron ocultos recalculan su tamaño
     setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30);
   }
@@ -8263,10 +8286,10 @@ if(/^\/venta-de-wingfoil\/?$/.test(location.pathname)){window.addEventListener('
     else window.scrollTo(0, 0);
   }
 
-  function ir(p, hash, apilar){
-    var cambia = p !== pagActual();
+  function ir(p, hash, apilar, otroTrip){
+    var cambia = p !== pagActual() || !!otroTrip;
     aplicar(p);
-    var url = (PAG[p] || PAG.inicio).url + location.search + (hash || '');
+    var url = (p === 'trips' ? TRIP[tripActual()].url : (PAG[p] || PAG.inicio).url) + location.search + (hash || '');
     if(apilar && (cambia || hash)) history.pushState({ p:p }, '', url);
     var el = destino(hash);
     if(cambia || el) bajarA(el);
@@ -8289,14 +8312,20 @@ if(/^\/venta-de-wingfoil\/?$/.test(location.pathname)){window.addEventListener('
     var p = null;
     for(var k in PAG){ if(PAG[k].url === ruta) p = k; }
     if(ruta === '/venta-de-wingfoil') p = 'equipos';
+    var tr = tripDe(ruta);
+    if(tr) p = 'trips';
     if(!p && ruta !== aqui) return;                 // otra parte del sitio (blog…)
     var el = u.hash ? buscar(u.hash) : null;
     var pe = el && paginaDe(el);
     if(pe) p = pe;                                  // la sección manda
     if(!p) p = pagActual();
-    if(p === pagActual() && u.hash && !/^#nivel-/.test(u.hash)) return;   // ancla en la misma página: normal
+    var te = tripDeEl(el);
+    if(te) tr = te;
+    var otroTrip = p === 'trips' && tr && (tr !== tripActual() || pagActual() !== 'trips');
+    if(p === 'trips' && tr) root.setAttribute('data-trip', tr);
+    if(p === pagActual() && u.hash && !otroTrip && !/^#nivel-/.test(u.hash)) return;   // ancla en la misma página: normal
     e.preventDefault();
-    ir(p, u.hash, true);
+    ir(p, u.hash, true, otroTrip);
   });
 
   window.addEventListener('popstate', function(){ arranque(false); });
@@ -8311,7 +8340,10 @@ if(/^\/venta-de-wingfoil\/?$/.test(location.pathname)){window.addEventListener('
       p = 'inicio';
       for(var k in PAG){ if(PAG[k].url === (r || '/')) p = k; }
       if(r === '/venta-de-wingfoil') p = 'equipos';
+      if(tripDe(r)){ p = 'trips'; root.setAttribute('data-trip', tripDe(r)); }
     }
+    var te = tripDeEl(el);
+    if(te) root.setAttribute('data-trip', te);
     if(dePag && dePag !== p && (r === '' || r === '/index.html')){
       p = dePag;
       history.replaceState(null, '', PAG[p].url + location.search + location.hash);
@@ -8565,15 +8597,28 @@ if(/^\/venta-de-wingfoil\/?$/.test(location.pathname)){window.addEventListener('
 .tp__cross{border:0;background:transparent;text-align:left;padding:0;color:#1E5B3A;font-weight:800;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .tp--olita .tp__cross{color:#D9461C}
 .tp__no{border:0;background:transparent;color:#55697A;font-weight:800;font-size:14px;min-height:36px;justify-self:center;cursor:pointer}
-@media(max-width:760px){.tp{align-items:start}.tp__box{grid-template-columns:1fr}.tp__gal{min-height:0}.tp__main{height:220px}.tp__inf{padding:16px 16px 10px;gap:10px}}
+/* Pedro Demarchi: fotos verticales, sin recortar */
+.tp--pd{grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:#0E1418;color:#F2EEE4}
+.tp--pd .tp__gal{min-height:540px}
+.tp--pd .tp__main img{object-fit:contain}
+.tp--pd .tp__by{color:#C9D3D6}.tp--pd .tp__by img{border-color:#E8B04A;object-fit:cover}
+.tp--pd h2 small{color:#E8B04A}
+.tp__p{margin:0;color:#C9D3D6;font-size:15px;line-height:1.4}
+.tp--pd .tp__ch span,.tp--pd .tp__ch a{border-radius:999px;padding:6px 11px;font-weight:800;font-size:13px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#F2EEE4;text-decoration:none}
+.tp--pd .tp__ch a:hover{background:#F2EEE4;color:#0E1418}
+.tp--pd .tp__th button{aspect-ratio:1}
+.tp--pd .tp__no{color:#A9B8BC}
+@media(max-width:760px){.tp{align-items:start}.tp--pd .tp__main{height:min(42svh,340px)}.tp--pd .tp__th button{aspect-ratio:16/9}.tp--pd .tp__p{display:none}.tp__box{grid-template-columns:1fr}.tp__gal{min-height:0}.tp__main{height:220px}.tp__inf{padding:16px 16px 10px;gap:10px}}
 @media(prefers-reduced-motion:reduce){.tp__box,.tp__main img.on{animation:none}}
 
 </style>
 <script>
-/* Pop-up de trips del sitio: una vez por día, se alterna Casa Miramar / Mar y campo (versión power). */
+/* Pop-up del sitio: una vez por día. En Trips sale Pedro Demarchi; en el resto rotan Casa Miramar / Mar y campo / Pedro. */
 (function(){
   var VWA='https://wa.me/5492235428546?text=Hola%20Vicky%2C%20vi%20esta%20casa%20en%20escueladewingfoil.com.ar%20y%20estoy%20interesado.', OWA='https://wa.me/5491138101625?text=Hola%20La%20Olita%2C%20vengo%20de%20la%20web%20Escuela%20de%20Wingfoil.%20Estoy%20interesado%20en%20el%20trip%20a%20Chapadmalal%20y%20me%20gustar%C3%ADa%20saber%20m%C3%A1s%20sobre%20precios%2C%20fechas%20y%20actividades.%20%C2%BFMe%20podr%C3%ADan%20pasar%20un%20resumen%3F', WAI='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg>', M='/assets/img/trips/miramar/', T='/assets/img/trips/';
   var MIRA=[['/assets/img/trips/miramar/aerea.jpg', 'La casa desde el aire'], ['/assets/img/trips/miramar/frente.jpg', 'Galería y parque'], ['/assets/img/trips/miramar/living.jpg', 'Living'], ['/assets/img/trips/miramar/comedor.jpg', 'Comedor'], ['/assets/img/trips/miramar/cocina.jpg', 'Cocina con isla'], ['/assets/img/trips/miramar/quincho.jpg', 'Quincho con parrilla'], ['/assets/img/trips/miramar/dormitorio.jpg', 'Dormitorio principal'], ['/assets/img/trips/miramar/cuarto-simples.jpg', 'Cuarto con camas simples'], ['/assets/img/trips/miramar/bano-madera.jpg', 'Baño'], ['/assets/img/trips/miramar/bano-ducha.jpg', 'Baño con ducha']];
+  var PD='/assets/img/trips/pedro/', PED=[[PD+'acantilado-600.jpg','Acantilados y mar verde'],[PD+'atardecer-600.jpg','Atardecer sobre los acantilados'],[PD+'ola-600.jpg','La ola, en blanco y negro']];
+  function pWa(t){ return 'https://wa.me/5491123183320?text='+encodeURIComponent(t?'Hola Pedro, vi tus fotos en escueladewingfoil.com.ar y me interesa la foto “'+t+'”.':'Hola Pedro, vi tus fotos en escueladewingfoil.com.ar y me interesa comprar una.'); }
   var OLI=[[T+'hero.jpg','Las olas de Chapadmalal'],[T+'aerea-800.jpg','Mar y campo, desde el aire'],[T+'frente-800.jpg','Tu cabaña en La Olita']];
   function leer(){ try{ return JSON.parse(localStorage.getItem('wf-trip-pop')||'{}')||{}; }catch(e){ return {}; } }
   function guardar(e){ try{ localStorage.setItem('wf-trip-pop',JSON.stringify(e)); }catch(x){} }
@@ -8606,14 +8651,22 @@ if(/^\/venta-de-wingfoil\/?$/.test(location.pathname)){window.addEventListener('
     '<button class="tp__cross" type="button" data-to="m">¿Son 8 a 10? Mirá la casa en Miramar</button>'+
     '<button class="tp__no" type="button" data-x>Ahora no</button></div></div>';
   }
+  function htmlPedro(){
+    return '<div class="tp__box tp--pd" role="dialog" aria-modal="true" aria-label="Fotografía de autor de Pedro Demarchi"><button class="tp__x" type="button" data-x aria-label="Cerrar">×</button>'+galeria(PED,'')+
+    '<div class="tp__inf"><div class="tp__by"><img src="'+PD+'pedro.jpg" alt="" width="30" height="30">Pedro Demarchi · Fotografía de autor 📸</div><h2>Llevate el mar a casa<small>Copias Fine Art de nuestra costa</small></h2>'+
+    '<p class="tp__p">Pedro persigue la luz en los acantilados y las olas. Cada foto es una copia fine art para colgar en tu casa, tu escuela o tu local. Elegí la tuya y pedila directo.</p>'+
+    '<div class="tp__ch"><span>Fine Art Photography</span><span>Gauchito Gil follower ❤️‍🔥🚩</span><a href="https://www.instagram.com/pedroart.photo/" target="_blank" rel="noopener">@pedroart.photo</a><a href="https://www.instagram.com/pitartstore/" target="_blank" rel="noopener">Tienda @pitartstore</a></div>'+
+    '<a class="mi-wa" target="_blank" rel="noopener" data-w="p" href="'+pWa(PED[0][1])+'">'+WAI+'<span>Quiero esta foto<small>+54 9 11 2318-3320</small></span></a>'+
+    '<button class="tp__no" type="button" data-x>Ahora no</button></div></div>';
+  }
   function cerrar(){ if(!el) return; clearInterval(timer); el.remove(); el=null; document.removeEventListener('keydown',tecla); }
   function tecla(e){ if(e.key==='Escape') cerrar(); }
   function pintar(cual){
     clearInterval(timer);
-    var fotos=cual==='m'?MIRA:OLI, ver=verano();
-    el.innerHTML=cual==='m'?htmlMira(ver):htmlOli(ver);
+    var fotos=cual==='m'?MIRA:cual==='p'?PED:OLI, ver=verano();
+    el.innerHTML=cual==='m'?htmlMira(ver):cual==='p'?htmlPedro():htmlOli(ver);
     var ims=el.querySelectorAll('.tp__main img'), ths=el.querySelectorAll('.tp__th button'), cap=el.querySelector('.tp__cap'), num=el.querySelector('.tp__n'), i=0;
-    function ir(n){ i=(n+fotos.length)%fotos.length; ims.forEach(function(m,k){ m.classList.remove('on'); if(k===i){ void m.offsetWidth; m.classList.add('on'); } }); ths.forEach(function(b,k){ b.classList.toggle('on',k===i); }); cap.textContent=fotos[i][1]; num.textContent=(i+1)+'/'+fotos.length; }
+    function ir(n){ i=(n+fotos.length)%fotos.length; ims.forEach(function(m,k){ m.classList.remove('on'); if(k===i){ void m.offsetWidth; m.classList.add('on'); } }); ths.forEach(function(b,k){ b.classList.toggle('on',k===i); }); cap.textContent=fotos[i][1]; num.textContent=(i+1)+'/'+fotos.length; if(cual==='p') el.querySelector('[data-w]').setAttribute('href',pWa(fotos[i][1])); }
     timer=setInterval(function(){ ir(i+1); },4000);
     ths.forEach(function(b){ b.onclick=function(){ clearInterval(timer); ir(+b.getAttribute('data-i')); }; });
     el.querySelector('.tp__main').onclick=function(){ clearInterval(timer); ir(i+1); };
@@ -8623,16 +8676,17 @@ if(/^\/venta-de-wingfoil\/?$/.test(location.pathname)){window.addEventListener('
     var w=el.querySelector('[data-w]');
     w.onclick=function(){
       if(cual==='o'){ ga('trip_whatsapp',{destino:'chapadmalal',lugar:'popup',transport_type:'beacon'}); if(window.trContar) trContar('whatsapp',null); }
+      else if(cual==='p') ga('pedro_whatsapp',{lugar:'popup',transport_type:'beacon'});
       else ga('miramar_whatsapp',{lugar:'popup',grupo:grp||'-',transport_type:'beacon'});
       setTimeout(cerrar,300);
     };
   }
-  function abrir(cual){
+  function abrir(cual,lugar){
     if(el) return;
     el=document.createElement('div'); el.className='tp';
     el.addEventListener('click',function(e){ if(e.target===el) cerrar(); });
     document.body.appendChild(el); pintar(cual); document.addEventListener('keydown',tecla);
-    ga('trip_popup_vista',{cual:cual==='m'?'miramar':'chapadmalal'});
+    ga('trip_popup_vista',{cual:cual==='m'?'miramar':cual==='p'?'pedro':'chapadmalal',lugar:lugar||'auto'});
     try{ el.querySelector('.tp__x').focus({preventScroll:true}); }catch(e){}
   }
   window.wfTripPop=abrir;
@@ -8640,7 +8694,8 @@ if(/^\/venta-de-wingfoil\/?$/.test(location.pathname)){window.addEventListener('
   setTimeout(function(){
     if(document.querySelector('.modal:not([hidden]),.nf-modal:not([hidden]),.mapmodal.open,#trLb:not([hidden])')) return;
     var s=leer(); if(s.dia===hoy()) return;
-    var cual=s.ult==='m'?'o':'m';
+    // En Trips (Chapadmalal y Miramar) sale Pedro; en el resto del sitio rotan Miramar → Mar y campo → Pedro
+    var cual=document.documentElement.getAttribute('data-page')==='trips'?'p':(s.ult==='m'?'o':s.ult==='o'?'p':'m');
     s.dia=hoy(); s.ult=cual; guardar(s); abrir(cual);
   },4500);
 })();
