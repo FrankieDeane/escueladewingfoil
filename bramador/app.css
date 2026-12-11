@@ -568,3 +568,12 @@ a.rayos{text-decoration:none;color:inherit}
 @keyframes comuBrillo{to{transform:translateX(110%)}}
 @keyframes comuPop{50%{transform:scale(1.12)}}
 @media (prefers-reduced-motion:reduce){.comu::after,.comu--listo .comu__n b{animation:none}}
+.pd-ban{display:flex;gap:10px;align-items:center;width:calc(100% - 32px);margin:10px 16px 0;padding:8px;background:linear-gradient(100deg,rgba(232,176,74,.18),var(--vidrio) 60%);border:1px solid var(--linea);border-radius:16px;color:var(--texto);text-align:left;cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.pd-ban__fs{display:flex;flex-shrink:0}
+.pd-ban__fs img{width:38px;height:58px;border-radius:8px;object-fit:cover;border:2px solid var(--tinta);margin-left:-10px}
+.pd-ban__fs img:first-child{margin-left:0}
+.pd-ban__tx{min-width:0}.pd-ban b{display:block;font:800 16px/1.1 'Bricolage Grotesque',sans-serif}.pd-ban small{color:var(--gris);font-size:12px}
+.pd-ban em{margin-left:auto;font-style:normal;background:#E8B04A;color:#0B1A22;border-radius:10px;padding:8px 12px;font-weight:900;font-size:12px;flex-shrink:0}
+.trip--pd{grid-template-rows:minmax(0,62%) auto}
+.trip--pd h2 small{color:#C98A1A}
+@media (prefers-color-scheme:dark){.trip--pd h2 small{color:#E8B04A}}
