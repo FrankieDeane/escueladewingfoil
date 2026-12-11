@@ -2701,9 +2701,14 @@ function fotoAbrir(origen){
   el.tabIndex = -1; el.focus({preventScroll: true});
 }
 
-function tripAlAbrir(){ setTimeout(function(){ if (tripDebeMostrar()) tripAbrir('app'); }, 1800); }
+function tripAlAbrir(){
+  // ?pedro en la dirección abre las fotos de Pedro aunque hoy ya haya salido otro pop-up
+  if (/[?&]pedro\b/.test(location.search)) { setTimeout(function(){ if (!document.querySelector('.bienv')) { history.replaceState(null, '', location.pathname + location.hash); fotoAbrir('link'); } }, 1200); return; }
+  setTimeout(function(){ if (tripDebeMostrar()) tripAbrir('app'); }, 1800);
+}
 
 var NOVEDADES = [
+  {v: '1.41', fecha: '11/12', cambios: ['Las fotos de Pedro Demarchi también se abren con un link directo, sin esperar el pop-up del día.']},
   {v: '1.40', fecha: '11/12', cambios: ['Las fotos de Pedro Demarchi ahora se ven a pantalla completa: tocá la foto para verla sola, deslizá para pasar a otra y cerrá con la X de arriba.']},
   {v: '1.39', fecha: '11/12', cambios: ['Nuevo: Fotografía de autor de Pedro Demarchi. Se suma a las escapadas que ves al abrir la app: mirá sus fotos del mar y pedí la tuya por WhatsApp.']},
   {v: '1.38', fecha: '9/12', cambios: ['Nuevo en Hoy: cuántos riders usan Bramador, y un gracias a cada uno por confiar en estos datos.']},
