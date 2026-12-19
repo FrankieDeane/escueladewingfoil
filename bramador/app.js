@@ -563,18 +563,19 @@ function vistaHoy(){ var t = turno;
     if (ray && (ray.nivel === 'peligro' || ray.nivel === 'espera') && s.estado !== 'noche') {
       s.estado = 'no'; s.motivo = ray.nivel === 'peligro' ? 'rayos a ' + kmTxt(ray.km) + ', salí del agua' : 'hubo rayos cerca, esperá ' + ray.libre + ' min'; s.hayRayos = false; s.ahoraMedido = true;
     }
-    var verd, linea;
+    // Sin veredicto por viento (SALÍ / ESPERÁ / HOY NO): el rider mira los nudos y decide.
+    // El cartel grande queda solo para la noche y para tormenta eléctrica, que es seguridad.
+    var verd = '', linea;
+    var porRayos = !!(ray && (ray.nivel === 'peligro' || ray.nivel === 'espera') && s.estado !== 'noche');
     if (s.estado === 'sali') {
-      verd = '<p class="veredicto">SALÍ.</p>';
       linea = s.ahoraMedido ? 'Lo mide el Náutico ahora · el pronóstico no lo vio' : s.hastaSol ? 'Hasta que se va el sol · ' + hhmm(s.puesta) : 'Hasta las ' + hhmm(s.hasta);
     } else if (s.estado === 'espera') {
-      verd = '<p class="veredicto veredicto--espera">ESPERÁ.</p>';
       linea = 'Entra a las ' + hhmm(s.desde) + ' · hasta las ' + hhmm(s.hasta);
     } else if (s.estado === 'noche') {
       verd = '<p class="veredicto veredicto--no">YA ES DE NOCHE.</p>';
       linea = 'Mirá mañana en Mi spot';
     } else {
-      verd = '<p class="veredicto veredicto--no">HOY NO.</p>';
+      if (porRayos || s.hayRayos) verd = '<p class="veredicto veredicto--no">HOY NO.</p>';
       linea = s.hayRayos ? 'Hay tormenta eléctrica: no salgas' : (s.ahoraMedido ? 'Ahora: ' : 'Hoy: ') + s.motivo;
     }
     var sigMarea = mar.filter(function(x){ return x.t > Date.now(); })[0];
@@ -2708,6 +2709,7 @@ function tripAlAbrir(){
 }
 
 var NOVEDADES = [
+  {v: '1.42', fecha: '19/12', cambios: ['La pantalla de Hoy ya no dice SALÍ, ESPERÁ ni HOY NO por el viento: mirás los nudos y decidís vos. Con tormenta eléctrica el aviso sigue.']},
   {v: '1.41', fecha: '11/12', cambios: ['Las fotos de Pedro Demarchi también se abren con un link directo, sin esperar el pop-up del día.']},
   {v: '1.40', fecha: '11/12', cambios: ['Las fotos de Pedro Demarchi ahora se ven a pantalla completa: tocá la foto para verla sola, deslizá para pasar a otra y cerrá con la X de arriba.']},
   {v: '1.39', fecha: '11/12', cambios: ['Nuevo: Fotografía de autor de Pedro Demarchi. Se suma a las escapadas que ves al abrir la app: mirá sus fotos del mar y pedí la tuya por WhatsApp.']},
