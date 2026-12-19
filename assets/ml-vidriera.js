@@ -176,10 +176,10 @@
 
     // Cinta: dos vueltas iguales para que el corrimiento no corte
     // ML tiene varias fichas con el mismo nombre (el arnés Dakine aparecía 6 veces):
-    // en la cinta va una sola por nombre.
+    // en la cinta va una sola por nombre (lo que se ve: los primeros 38 caracteres).
     var vistos = {};
     var tk = ps.filter(function (p) {
-      var k = p.titulo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+      var k = p.titulo.slice(0, 38).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
       if (vistos[k]) return false;
       vistos[k] = 1; return true;
     }).slice(0, 24).map(function (p) {
