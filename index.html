@@ -6227,10 +6227,9 @@ function renderSpotLive(s){
       }
       var kn0 = Math.round(H.wind_speed_10m[ini]), raf0 = Math.round(H.wind_gusts_10m[ini]), dg0 = H.wind_direction_10m[ini];
       var ev0 = evaluarSpot(regla, kn0, dg0), cur = d.current || {};
-      var veredicto;
+      // Sin veredicto (Navegable / Hoy no): el rider mira los datos y decide.
+      var veredicto = '';
       if(!regla) veredicto = '<span class="slive__pill slive__pill--na">' + T('Sin regla de viento', 'No wind rule') + '</span>';
-      else if(buenas.length) veredicto = '<span class="slive__pill slive__pill--ok">✓ ' + T('Navegable', 'Rideable') + ' ' + (buenas.length === 1 ? buenas[0] + ' h' : buenas[0] + '–' + buenas[buenas.length - 1] + ' h') + '</span>';
-      else veredicto = '<span class="slive__pill slive__pill--no">' + T('Hoy no', 'Not today') + ': ' + esc(ev0.motivo) + '</span>';
       var el = document.getElementById('sliveHoy');
       if(!el) return;
       el.innerHTML =
@@ -6455,6 +6454,14 @@ window.instrCard=function(d,n){
   var lugar=!d.ubicacion||d.ubicacion==='Otro'?'Argentina':d.ubicacion;
   var dep=(d.deportes||'').split(',').filter(Boolean);
   var wa=(d.whatsapp||'').replace(/[^0-9]/g,'');
+  // Muchos cargan el número argentino sin el código de país (11 5659 2029):
+  // así wa.me abre otro número. Se le suma el 54 9 que pide WhatsApp.
+  wa=wa.replace(/^00/,'');
+  if(/^0\d{10}$/.test(wa))wa=wa.slice(1);
+  if(/^[1-9]\d{9}$/.test(wa))wa='549'+wa;
+  else if(/^54[1-8]\d{9}$/.test(wa))wa='549'+wa.slice(2);
+  // Número que no se pudo confirmar en ninguna página propia: sin botón hasta que lo actualice.
+  if(['tofa montano'].indexOf(((d.nombre||'')+' '+(d.apellido||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' '))>=0)wa='';
   var msg=encodeURIComponent('Hola '+(d.nombre||'')+'! Te encontré en Escuela de Wingfoil y quiero info de clases.');
   var card=document.createElement('article');
   card.className='instructor-card';
@@ -6483,6 +6490,9 @@ async function loadInstructors(){
     var r=await fetch('/api/instructors');
     if(!r.ok){grid.innerHTML='';return;}
     var list=await r.json();
+    // La guía es de instructores en Argentina: quien enseña afuera no se lista.
+    var AFUERA=['leonardo larrosa'];
+    list=list.filter(function(d){return AFUERA.indexOf(((d.nombre||'')+' '+(d.apellido||'')).trim().toLowerCase().replace(/\s+/g,' '))<0;});
     grid.innerHTML='';
     try{window.dispatchEvent(new CustomEvent('ewf:instr',{detail:list.length}))}catch(e){}
     var cuenta=document.getElementById('instrCuenta');
@@ -7586,7 +7596,7 @@ loadInstructors();
     var h = '<div class="hoy__card' + (r.ok ? '' : ' hoy__card--no') + '">' +
             '<img class="hoy__foto" src="' + esc(r.spot.img || FOTO) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'' + FOTO + '\'"/>' +
             '<div class="hoy__top"><span class="hoy__prov">' + esc(r.spot.prov) + '</span>' +
-            '<span class="hoy__pill">' + (r.ok ? '✓ ' + r.horas.length + ' h' : 'Hoy no') + '</span></div>' +
+            '</div>' +
             '<h3>' + esc(r.spot.n) + '</h3>' +
             '<p class="hoy__kn"><b>' + v.kn + '</b> kn <span>ráf. ' + v.raf + ' · ' + v.dir + '° · ' + cuando + '</span></p>';
     if(r.ok){

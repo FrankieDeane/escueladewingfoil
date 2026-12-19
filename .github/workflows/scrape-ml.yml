@@ -30,4 +30,11 @@ jobs:
           echo "Búsquedas: $total"
           seq 0 $((total - 1)) | xargs -P 4 -I{} sh -c \
             'curl -s -X POST -H "content-type: application/json" -d "{\"i\":{}}" "$API" | jq -c "{i, ok, error}"'
-          curl -sf -X POST -H "content-type: application/json" -d '{"cerrar":1}' "$API" | jq .
+          cierre=$(curl -sf -X POST -H "content-type: application/json" -d '{"cerrar":1}' "$API")
+          echo "$cierre" | jq .
+          # Si ninguna búsqueda trajo productos, que el workflow quede en rojo
+          # (antes terminaba "bien" y la vidriera se quedaba vieja sin aviso).
+          if [ "$(echo "$cierre" | jq -r '.ok')" != "true" ]; then
+            echo "::error::El relevamiento de Mercado Libre no trajo productos. La vidriera de /equipos no se actualizó."
+            exit 1
+          fi
