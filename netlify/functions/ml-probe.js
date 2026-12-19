@@ -15,6 +15,16 @@ export default async () => {
     const it = await mlGet(`/products/${id}/items?limit=5`, tok.token);
     out[id] = { prod: p.status, bb: !!(p.body && p.body.buy_box_winner), items: it.status, nItems: it.body && it.body.results ? it.body.results.length : null, err: it.ok ? null : it.text.slice(0, 160) };
   }
+  const app = await getMlToken('app');
+  for (const id of ['MLA47443151']) {
+    const it = await mlGet(`/products/${id}/items?limit=5`, app.token);
+    const p = await mlGet(`/products/${id}`, tok.token);
+    out.app_items = { status: it.status, n: it.body && it.body.results ? it.body.results.length : null, err: it.ok ? null : it.text.slice(0, 120) };
+    out.prodKeys = p.body ? Object.keys(p.body) : null;
+    out.prodPrecio = p.body ? JSON.stringify({ bb: p.body.buy_box_winner, pr: p.body.buy_box_winner_price_range, s: p.body.settings }).slice(0, 300) : null;
+  }
+  const me = await mlGet('/users/me', tok.token);
+  out.me = { status: me.status, tags: me.body && me.body.tags, tipo: me.body && me.body.user_type };
   return Response.json(out, { headers: { 'cache-control': 'no-store' } });
 };
 export const config = { path: '/api/ml-probe' };
