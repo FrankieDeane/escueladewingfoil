@@ -6460,6 +6460,8 @@ window.instrCard=function(d,n){
   if(/^0\d{10}$/.test(wa))wa=wa.slice(1);
   if(/^[1-9]\d{9}$/.test(wa))wa='549'+wa;
   else if(/^54[1-8]\d{9}$/.test(wa))wa='549'+wa.slice(2);
+  // Número que no se pudo confirmar en ninguna página propia: sin botón hasta que lo actualice.
+  if(['tofa montaño'].indexOf(((d.nombre||'')+' '+(d.apellido||'')).trim().toLowerCase().replace(/\s+/g,' '))>=0)wa='';
   var msg=encodeURIComponent('Hola '+(d.nombre||'')+'! Te encontré en Escuela de Wingfoil y quiero info de clases.');
   var card=document.createElement('article');
   card.className='instructor-card';
