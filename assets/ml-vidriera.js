@@ -175,7 +175,14 @@
     contar(kp[3].querySelector('b'), ofertas, function (v) { return Math.round(v); });
 
     // Cinta: dos vueltas iguales para que el corrimiento no corte
-    var tk = ps.slice(0, 24).map(function (p) {
+    // ML tiene varias fichas con el mismo nombre (el arnés Dakine aparecía 6 veces):
+    // en la cinta va una sola por nombre.
+    var vistos = {};
+    var tk = ps.filter(function (p) {
+      var k = p.titulo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+      if (vistos[k]) return false;
+      vistos[k] = 1; return true;
+    }).slice(0, 24).map(function (p) {
       return '<span class="mlv__tk">' + (p.img ? '<img src="' + esc(p.img) + '" alt="" loading="lazy">' : '') + esc(p.titulo.slice(0, 38)) + ' <b>' + plataCorta(p.precio) + '</b>' + (p.original ? '<s>' + plataCorta(p.original) + '</s>' : '') + '</span>';
     }).join('');
     $('mlvTicker').innerHTML = tk + tk;

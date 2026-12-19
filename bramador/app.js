@@ -561,12 +561,11 @@ function vistaHoy(){ var t = turno;
     // Rayos a menos de 15 km (o hace menos de 30 min): no se sale, diga lo que diga el viento.
     var ray = rayosSpot(spot, r[4]);
     if (ray && (ray.nivel === 'peligro' || ray.nivel === 'espera') && s.estado !== 'noche') {
-      s.estado = 'no'; s.motivo = ray.nivel === 'peligro' ? 'rayos a ' + kmTxt(ray.km) + ', salí del agua' : 'hubo rayos cerca, esperá ' + ray.libre + ' min'; s.hayRayos = false; s.ahoraMedido = true;
+      s.estado = 'no'; s.motivo = ray.nivel === 'peligro' ? 'rayos a ' + kmTxt(ray.km) : 'hubo rayos cerca'; s.hayRayos = false; s.ahoraMedido = true;
     }
-    // Sin veredicto por viento (SALÍ / ESPERÁ / HOY NO): el rider mira los nudos y decide.
-    // El cartel grande queda solo para la noche y para tormenta eléctrica, que es seguridad.
+    // Sin veredicto (SALÍ / ESPERÁ / HOY NO): el rider mira los nudos, los rayos y decide.
+    // El cartel grande queda solo para avisar que ya es de noche.
     var verd = '', linea;
-    var porRayos = !!(ray && (ray.nivel === 'peligro' || ray.nivel === 'espera') && s.estado !== 'noche');
     if (s.estado === 'sali') {
       linea = s.ahoraMedido ? 'Lo mide el Náutico ahora · el pronóstico no lo vio' : s.hastaSol ? 'Hasta que se va el sol · ' + hhmm(s.puesta) : 'Hasta las ' + hhmm(s.hasta);
     } else if (s.estado === 'espera') {
@@ -575,8 +574,7 @@ function vistaHoy(){ var t = turno;
       verd = '<p class="veredicto veredicto--no">YA ES DE NOCHE.</p>';
       linea = 'Mirá mañana en Mi spot';
     } else {
-      if (porRayos || s.hayRayos) verd = '<p class="veredicto veredicto--no">HOY NO.</p>';
-      linea = s.hayRayos ? 'Hay tormenta eléctrica: no salgas' : (s.ahoraMedido ? 'Ahora: ' : 'Hoy: ') + s.motivo;
+      linea = s.hayRayos ? 'Hay tormenta eléctrica en el pronóstico' : (s.ahoraMedido ? 'Ahora: ' : 'Hoy: ') + s.motivo;
     }
     var sigMarea = mar.filter(function(x){ return x.t > Date.now(); })[0];
     var luzMin = Math.max(0, r0((s.puesta - Date.now()) / 60e3));
@@ -613,7 +611,7 @@ function vistaHoy(){ var t = turno;
         var dd = todo[sp.id]; if (!dd) return '';
         var c = dd.current, ev = evaluar(sp, c.wind_speed_10m, c.wind_direction_10m, c.weather_code || 0);
         return '<a class="tesela ' + kclase(c.wind_speed_10m) + '" href="#/spot/' + sp.id + '"><div class="tesela__n"><b>' + r0(c.wind_speed_10m) + '</b>' +
-          flecha(c.wind_direction_10m) + '</div><strong>' + esc(sp.n) + '</strong><span>' + (ev.ok ? (s.estado === 'noche' ? 'Buen viento' : 'Salí') : esc(ev.tipo === 'tierra' ? 'De tierra' : ev.tipo === 'poco' ? 'Poco' : ev.tipo === 'rayo' ? 'Tormenta' : 'Mucho')) + '</span></a>';
+          flecha(c.wind_direction_10m) + '</div><strong>' + esc(sp.n) + '</strong><span>kn del ' + rumbo(c.wind_direction_10m) + '</span></a>';
       }).join('') + '</div>' +
       '<div class="subt"><h2>El río en vivo</h2><a href="#/rio">Cámaras →</a></div>' +
       '<p class="nota">Pronóstico de modelos públicos, actualizado cada hora. Medido: estación del Náutico San Isidro y Pilote Norden.</p>';
@@ -2709,6 +2707,7 @@ function tripAlAbrir(){
 }
 
 var NOVEDADES = [
+  {v: '1.43', fecha: '19/12', cambios: ['Tampoco hay veredicto con rayos ni en las teselas de Todo el río: ves el viento, la dirección y los rayos, y decidís vos.']},
   {v: '1.42', fecha: '19/12', cambios: ['La pantalla de Hoy ya no dice SALÍ, ESPERÁ ni HOY NO por el viento: mirás los nudos y decidís vos. Con tormenta eléctrica el aviso sigue.']},
   {v: '1.41', fecha: '11/12', cambios: ['Las fotos de Pedro Demarchi también se abren con un link directo, sin esperar el pop-up del día.']},
   {v: '1.40', fecha: '11/12', cambios: ['Las fotos de Pedro Demarchi ahora se ven a pantalla completa: tocá la foto para verla sola, deslizá para pasar a otra y cerrá con la X de arriba.']},
