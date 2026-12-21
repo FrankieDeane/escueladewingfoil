@@ -1,6 +1,6 @@
 name: Relevar productos de Mercado Libre
 
-# Dispara el relevamiento diario de la vidriera de Mercado Libre (/equipos):
+# Dispara el relevamiento semanal de la vidriera de Mercado Libre (/equipos):
 # llama a /api/ml-dashboard búsqueda por búsqueda y después junta el resultado
 # en el historial. El pedido a Mercado Libre lo hace la función de Netlify por
 # la API oficial; si la app de ML no está cargada, responde 503 y este
@@ -9,7 +9,7 @@ name: Relevar productos de Mercado Libre
 on:
   workflow_dispatch:
   schedule:
-    - cron: '17 9 * * *'   # todos los días, 06:17 hora Argentina
+    - cron: '17 9 * * 1'   # una vez por semana: lunes 06:17 hora Argentina
 
 concurrency:
   group: relevar-ml

@@ -1,6 +1,6 @@
 /* ml-vidriera.js — vidriera de Mercado Libre y comparador de precios (/equipos).
  *
- * Mercado Libre: /api/ml-dashboard (relevamiento diario por la API, ver
+ * Mercado Libre: /api/ml-dashboard (relevamiento semanal por la API, ver
  * netlify/functions/ml-dashboard.js). Si no responde o viene vacío, usa la
  * foto fija de /ml-data.json.
  * Comparador: junta Mercado Libre y los avisos de Facebook Marketplace
