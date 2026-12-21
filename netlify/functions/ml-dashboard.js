@@ -8,7 +8,7 @@
 // Usa la app de ML (MELI_CLIENT_ID / MELI_CLIENT_SECRET) con el token de la
 // cuenta conectada en /api/ml-auth: ML sólo deja leer el catálogo, no las
 // publicaciones sueltas (ver scripts/ml-api-relevar.mjs). El workflow
-// scrape-ml.yml lo dispara todos los días.
+// scrape-ml.yml lo dispara una vez por semana (lunes).
 //
 // Costo acotado: cada búsqueda se releva como mucho una vez cada COOLDOWN_MS.
 
